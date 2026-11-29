@@ -8,3 +8,6 @@ set -euo pipefail
 # Basia London 22 9 6
 # Piotr Glasgow 15 2 25 11 8
 # Chandra Birmingham 12 6
+
+# Sort by first score so the first three rows are the ones we want.
+LC_ALL=C sort -nr -k3,3 scores-table.txt | head -n 3
