@@ -2,6 +2,9 @@
 
 const fs = require("fs");
 
+const TAB = "  ";
+const NEWLINE = "\n";
+
 // this function is meant to separate usable arguments
 // and the input(filePath) for the program
 function parseArgs(params) {
@@ -14,7 +17,10 @@ function parseArgs(params) {
 
   for (let i = 2; i < params.length; i++) {
     if (params[i] === "-n" || params[i] === "--number") {
-      number = true;
+      // check if numberNonblank is already set
+      if (numberNonblank === false) {
+        number = true;
+      }
     } else if (params[i] === "-b" || params[i] === "--number-nonblank") {
       numberNonblank = true;
       number = false;
@@ -27,19 +33,40 @@ function parseArgs(params) {
 }
 
 function main() {
-  const filePath = process.argv[2];
   const params = process.argv;
+  const options = parseArgs(params);
 
-  const result = parseArgs(params);
+  if (!options.filePath) {
+    console.error("No file provided. Please provide a file to read.");
+    return 1;
+  }
 
-  console.log(result);
+  fs.readFile(options.filePath, "utf8", function (err, data) {
+    if (err) {
+      return console.error("Error opening file:", err);
+    }
 
-  // fs.readFile(filePath, "utf8", function (err, data) {
-  //   if (err) {
-  //     return console.error("Error opening file:", err);
-  //   }
-  //   console.log(data.trimEnd());
-  // });
+    if (options.number || options.numberNonblank) {
+      lines = data.split(NEWLINE);
+
+      let index = 1;
+      lines.forEach((line) => {
+        // ok this is unreasonably hard to understand for me but:
+        // you check that the line is not empty and that the
+        // "number-non-blank" is enabled
+        // or
+        // check whether the "number" option is enabled
+        // and then print the line no matter what even if it's empty
+
+        if ((line && options.numberNonblank) || options.number) {
+          console.log(TAB + index + TAB + line);
+          index += 1;
+        }
+      });
+    } else {
+      console.log(data.trimEnd());
+    }
+  });
 }
 
 main();
