@@ -23,8 +23,9 @@ for (const file of program.args) {
 let dataArray = catAllData.split("\n");
 
 if (b) {
-  dataArray = dataArray.map((line, index) =>
-    line ? `${index + 1}\t${line}` : line,
+  let lineNumber = 1;
+  dataArray = dataArray.map((line) =>
+    line ? `${lineNumber++}\t${line}` : line,
   );
 } else if (n) {
   dataArray = dataArray.map((line, index) => `${index + 1}\t${line}`);
