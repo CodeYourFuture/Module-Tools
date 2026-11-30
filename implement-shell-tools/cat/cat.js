@@ -45,6 +45,7 @@ function main() {
     if (err) {
       return console.error("Error opening file:", err);
     }
+    data = data.trimEnd();
 
     if (options.number || options.numberNonblank) {
       lines = data.split(NEWLINE);
@@ -59,12 +60,12 @@ function main() {
         // and then print the line no matter what even if it's empty
 
         if ((line && options.numberNonblank) || options.number) {
-          console.log(TAB + index + TAB + line);
+          console.log(TAB + TAB + index + TAB + line);
           index += 1;
         }
       });
     } else {
-      console.log(data.trimEnd());
+      console.log(data);
     }
   });
 }
