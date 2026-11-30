@@ -7,13 +7,15 @@ const NEWLINE = "\n";
 
 // this function is meant to separate usable arguments
 // and the input(filePath) for the program
-function parseArgs(params) {
+function parseArgs() {
+  const params = process.argv;
+
   // adds numbers to output
   let number = false;
   // adds numbers skipping blank lines
   // overrides "number"
   let numberNonblank = false;
-  let filePath = null;
+  let filePaths = [];
 
   for (let i = 2; i < params.length; i++) {
     if (params[i] === "-n" || params[i] === "--number") {
@@ -25,48 +27,48 @@ function parseArgs(params) {
       numberNonblank = true;
       number = false;
     } else {
-      filePath = params[i];
+      filePaths.push(params[i]);
     }
   }
 
-  return { number, numberNonblank, filePath };
+  return { number, numberNonblank, filePaths };
 }
 
 function main() {
-  const params = process.argv;
-  const options = parseArgs(params);
+  const options = parseArgs();
 
-  if (!options.filePath) {
+  if (options.filePaths.length === 0) {
     console.error("No file provided. Please provide a file to read.");
     return 1;
   }
 
-  fs.readFile(options.filePath, "utf8", function (err, data) {
-    if (err) {
-      return console.error("Error opening file:", err);
-    }
-    data = data.trimEnd();
+  let lineIndex = 1;
+  options.filePaths.forEach((filePath) => {
+    fs.readFile(filePath, "utf8", function (err, data) {
+      if (err) {
+        return console.error("Error opening file:", err);
+      }
+      data = data.trimEnd();
 
-    if (options.number || options.numberNonblank) {
-      lines = data.split(NEWLINE);
+      if (options.number || options.numberNonblank) {
+        lines = data.split(NEWLINE);
 
-      let index = 1;
-      lines.forEach((line) => {
-        // ok this is unreasonably hard to understand for me but:
-        // you check that the line is not empty and that the
-        // "number-non-blank" is enabled
-        // or
-        // check whether the "number" option is enabled
-        // and then print the line no matter what even if it's empty
-
-        if ((line && options.numberNonblank) || options.number) {
-          console.log(TAB + TAB + index + TAB + line);
-          index += 1;
-        }
-      });
-    } else {
-      console.log(data);
-    }
+        lines.forEach((line) => {
+          // ok this is unreasonably hard to understand for me but:
+          // you check that the line is not empty and that the
+          // "number-non-blank" is enabled
+          // or
+          // check whether the "number" option is enabled
+          // and then print the line no matter what even if it's empty
+          if ((line && options.numberNonblank) || options.number) {
+            console.log(TAB + TAB + lineIndex + TAB + line);
+            lineIndex += 1;
+          }
+        });
+      } else {
+        console.log(data);
+      }
+    });
   });
 }
 
