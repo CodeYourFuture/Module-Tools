@@ -1,9 +1,9 @@
 #!/bin/nodejs
 
 const fs = require("fs");
-
 const TAB = "  ";
 const NEWLINE = "\n";
+const PADDING_AMOUNT = 6;
 
 // this function is meant to separate usable arguments
 // and the input(filePath) for the program
@@ -61,7 +61,11 @@ function main() {
           // check whether the "number" option is enabled
           // and then print the line no matter what even if it's empty
           if ((line && options.numberNonblank) || options.number) {
-            console.log(TAB + TAB + lineIndex + TAB + line);
+            // add padding at the left of the lineIndex
+            // then one TAB and the line itself
+            console.log(
+              lineIndex.toString().padStart(PADDING_AMOUNT, " ") + TAB + line,
+            );
             lineIndex += 1;
           }
         });
