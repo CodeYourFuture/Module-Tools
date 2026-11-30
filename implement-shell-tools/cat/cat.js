@@ -4,11 +4,31 @@ import { promises as fs } from "node:fs";
 program
   .argument("<files...>", "List of files to concatenate")
   .name("cat")
-  .description("Concatenate FILE(s) to standard output.");
+  .description("Concatenate FILE(s) to standard output.")
+  .option("-n", "Number all input lines")
+  .option("-b", "Number non-blank input lines");
 
 program.parse();
 
+const options = program.opts();
+const { n, b } = options;
+
+let catAllData = "";
+
 for (const file of program.args) {
-  const data = await fs.readFile(file, "utf8");
-  console.log(data);
+  let data = await fs.readFile(file, "utf8");
+  catAllData += data;
 }
+
+let dataArray = catAllData.split("\n");
+
+if (b) {
+  dataArray = dataArray.map((line, index) =>
+    line ? `${index + 1}\t${line}` : line,
+  );
+} else if (n) {
+  dataArray = dataArray.map((line, index) => `${index + 1}\t${line}`);
+}
+
+dataArray = dataArray.join("\n");
+process.stdout.write(dataArray);
