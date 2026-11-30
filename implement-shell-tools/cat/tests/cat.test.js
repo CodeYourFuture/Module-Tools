@@ -9,16 +9,17 @@ function loadParseArgs() {
     exports: {},
     require,
     process: { argv: ["node", "cat.js"] },
-    console: { log: jest.fn() },
+    console: { log: jest.fn(), error: jest.fn() },
   };
 
-  vm.runInNewContext(
-    `${source}\nmodule.exports = { parseArgs };`,
-    context,
-    { filename: "cat.js" },
-  );
+  vm.runInNewContext(`${source}\nmodule.exports = { parseArgs };`, context, {
+    filename: "cat.js",
+  });
 
-  return context.module.exports.parseArgs;
+  return (argv) => {
+    context.process.argv = argv;
+    return context.module.exports.parseArgs();
+  };
 }
 
 describe("parseArgs", () => {
@@ -28,7 +29,7 @@ describe("parseArgs", () => {
     expect(parseArgs(["node", "cat.js", "sample-files/1.txt"])).toEqual({
       number: false,
       numberNonblank: false,
-      filePath: "sample-files/1.txt",
+      filePaths: ["sample-files/1.txt"],
     });
   });
 
@@ -36,15 +37,17 @@ describe("parseArgs", () => {
     expect(parseArgs(["node", "cat.js", "-n", "sample-files/1.txt"])).toEqual({
       number: true,
       numberNonblank: false,
-      filePath: "sample-files/1.txt",
+      filePaths: ["sample-files/1.txt"],
     });
   });
 
   test("recognizes --number", () => {
-    expect(parseArgs(["node", "cat.js", "--number", "sample-files/1.txt"])).toEqual({
+    expect(
+      parseArgs(["node", "cat.js", "--number", "sample-files/1.txt"]),
+    ).toEqual({
       number: true,
       numberNonblank: false,
-      filePath: "sample-files/1.txt",
+      filePaths: ["sample-files/1.txt"],
     });
   });
 
@@ -52,7 +55,7 @@ describe("parseArgs", () => {
     expect(parseArgs(["node", "cat.js", "-b", "sample-files/3.txt"])).toEqual({
       number: false,
       numberNonblank: true,
-      filePath: "sample-files/3.txt",
+      filePaths: ["sample-files/3.txt"],
     });
   });
 
@@ -62,7 +65,7 @@ describe("parseArgs", () => {
     ).toEqual({
       number: false,
       numberNonblank: true,
-      filePath: "sample-files/3.txt",
+      filePaths: ["sample-files/3.txt"],
     });
   });
 
@@ -72,22 +75,17 @@ describe("parseArgs", () => {
     ).toEqual({
       number: false,
       numberNonblank: true,
-      filePath: "sample-files/3.txt",
+      filePaths: ["sample-files/3.txt"],
     });
   });
 
   test("uses the last non-option argument as the file path", () => {
     expect(
-      parseArgs([
-        "node",
-        "cat.js",
-        "sample-files/1.txt",
-        "sample-files/2.txt",
-      ]),
+      parseArgs(["node", "cat.js", "sample-files/1.txt", "sample-files/2.txt"]),
     ).toEqual({
       number: false,
       numberNonblank: false,
-      filePath: "sample-files/2.txt",
+      filePaths: ["sample-files/1.txt", "sample-files/2.txt"],
     });
   });
 
@@ -95,7 +93,7 @@ describe("parseArgs", () => {
     expect(parseArgs(["node", "cat.js"])).toEqual({
       number: false,
       numberNonblank: false,
-      filePath: null,
+      filePaths: [],
     });
   });
 });
