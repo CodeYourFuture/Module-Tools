@@ -2,7 +2,7 @@ import { program } from "commander";
 import { promises as fs } from "node:fs";
 
 program
-  .argument("[path]", "Path to list", ".")
+  .argument("[paths...]", "Paths to list files.", ".")
   .name("ls")
   .description(
     "List information about the FILEs (the current directory by default).",
@@ -14,4 +14,18 @@ program.parse();
 
 const path = program.args.length ? program.args : ".";
 const { one, all } = program.opts();
-console.log(path, one, all);
+
+async function main() {
+  let fileNames = await fs.readdir(path);
+  if (all) {
+    fileNames.unshift(".", "..");
+  } else {
+    fileNames = fileNames.filter((name) => !name.startsWith("."));
+  }
+  console.log(fileNames.join(one ? "\n" : " "));
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});
