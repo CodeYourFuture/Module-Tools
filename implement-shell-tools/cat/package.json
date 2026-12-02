@@ -1,0 +1,15 @@
+{
+  "name": "cat",
+  "version": "1.0.0",
+  "description": "JS implementation of the `cat` command line tool.",
+  "license": "ISC",
+  "author": "",
+  "type": "module",
+  "main": "cat.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "commander": "^15.1.0"
+  }
+}
