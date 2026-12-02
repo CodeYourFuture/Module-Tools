@@ -21,7 +21,15 @@ async function main() {
     catAllData += data;
   }
 
-  let dataArray = catAllData.split("\n");
+  const endsWithNewline = catAllData.endsWith("\n");
+  let dataArray = catAllData === "" ? [] : catAllData.split("\n");
+
+  // A trailing newline produces a final empty element in the split array.
+  // Drop it so it isn't numbered as a phantom line; the newline is restored
+  // when the lines are joined back together.
+  if (endsWithNewline) {
+    dataArray.pop();
+  }
 
   if (b) {
     let lineNumber = 1;
@@ -32,7 +40,9 @@ async function main() {
     dataArray = dataArray.map((line, index) => `${index + 1}\t${line}`);
   }
 
-  process.stdout.write(dataArray.join("\n"));
+  process.stdout.write(
+    dataArray.join("\n") + (endsWithNewline ? "\n" : ""),
+  );
 }
 
 main().catch((err) => {
