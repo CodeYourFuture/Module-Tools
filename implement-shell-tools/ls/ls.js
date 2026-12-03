@@ -4,22 +4,55 @@ import { promises as fs } from "node:fs";
 const args = process.argv.slice(2);
 const showAll = args.includes("-a");
 const onePerLine = args.includes("-1") || !process.stdout.isTTY;
-const folder = args.filter((arg) => !arg.startsWith("-"))[0] ?? ".";
 
-const names = await fs.readdir(folder);
-const sorted = names.sort((a, b) => a.localeCompare(b));
-
-let visible;
-if (showAll) {
-  visible = [".", "..", ...sorted];
-} else {
-  visible = sorted.filter((name) => !name.startsWith("."));
+let paths = args.filter((arg) => !arg.startsWith("-"));
+if (paths.length === 0) {
+  paths = ["."];
 }
 
-if (onePerLine) {
-  for (const name of visible) {
-    process.stdout.write(name + "\n");
+function sortNames(list) {
+  return list.sort((a, b) => a.localeCompare(b));
+}
+
+function printNames(list) {
+  if (onePerLine) {
+    for (const name of list) {
+      process.stdout.write(name + "\n");
+    }
+  } else {
+    process.stdout.write(list.join("\t") + "\n");
   }
-} else {
-  process.stdout.write(visible.join("\t") + "\n");
+}
+
+const files = [];
+const folders = [];
+for (const path of paths) {
+  const info = await fs.stat(path);
+  if (info.isDirectory()) {
+    folders.push(path);
+  } else {
+    files.push(path);
+  }
+}
+
+if (files.length > 0) {
+  printNames(sortNames(files));
+}
+
+let printedSomething = files.length > 0;
+for (const folder of sortNames(folders)) {
+  if (printedSomething) {
+    process.stdout.write("\n");
+  }
+  if (paths.length > 1) {
+    process.stdout.write(folder + ":\n");
+  }
+
+  const names = sortNames(await fs.readdir(folder));
+  if (showAll) {
+    printNames([".", "..", ...names]);
+  } else {
+    printNames(names.filter((name) => !name.startsWith(".")));
+  }
+  printedSomething = true;
 }
