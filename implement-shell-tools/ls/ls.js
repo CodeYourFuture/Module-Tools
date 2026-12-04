@@ -36,8 +36,7 @@ function main() {
   const options = parseArgs();
 
   if (options.filePaths.length === 0) {
-    console.error("No file provided. Please provide a file to read.");
-    return 1;
+    options.filePaths[0] = ".";
   }
 
   options.filePaths.forEach((filePath) => {
@@ -70,7 +69,7 @@ function main() {
 
         if (options.recursive && i.isDirectory()) {
           addSlash += ":";
-          prefix = NEWLINE + i.path;
+          prefix = NEWLINE + i.path + "/";
         }
 
         const firstChar = i.name.charAt(0);
@@ -82,42 +81,7 @@ function main() {
     } else {
       console.log(filePath);
     }
-
-    // if file then print the filename
   });
-
-  // let lineIndex = 1;
-  // options.filePaths.forEach((filePath) => {
-  //   fs.readFile(filePath, "utf8", function (err, data) {
-  //     if (err) {
-  //       return console.error("Error opening file:", err);
-  //     }
-  //     data = data.trimEnd();
-  //
-  //     if (options.number || options.numberNonblank) {
-  //       lines = data.split(NEWLINE);
-  //
-  //       lines.forEach((line) => {
-  //         // ok this is unreasonably hard to understand for me but:
-  //         // you check that the line is not empty and that the
-  //         // "number-non-blank" is enabled
-  //         // or
-  //         // check whether the "number" option is enabled
-  //         // and then print the line no matter what even if it's empty
-  //         if ((line && options.numberNonblank) || options.number) {
-  //           // add padding at the left of the lineIndex
-  //           // then one TAB and the line itself
-  //           console.log(
-  //             lineIndex.toString().padStart(PADDING_AMOUNT, " ") + TAB + line,
-  //           );
-  //           lineIndex += 1;
-  //         }
-  //       });
-  //     } else {
-  //       console.log(data);
-  //     }
-  //   });
-  // });
 }
 
 main();
