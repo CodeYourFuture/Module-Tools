@@ -4,6 +4,7 @@ const args = process.argv.slice(2);
 const numberNonblank = args.includes('-b');
 const numberAll = args.includes('-n');
 const files = args.filter((arg) => arg !== '-n' && arg !== '-b');
+if (files.length === 0) files.push('-');
 
 let lineNumber = 1;
 let atLineStart = true;
@@ -11,7 +12,7 @@ let atLineStart = true;
 for (const file of files) {
   let contents;
   try {
-    contents = fs.readFileSync(file);
+    contents = fs.readFileSync(file === '-' ? process.stdin.fd : file);
   } catch (error) {
     console.error(`cat: ${file}: ${error.code}`);
     process.exitCode = 1;
