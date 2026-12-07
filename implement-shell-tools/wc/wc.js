@@ -23,11 +23,12 @@ function formatLine(counts, name) {
 const total = { lines: 0, words: 0, bytes: 0 };
 
 for (const file of files) {
-  const text = await fs.readFile(file, "utf-8");
+  const data = await fs.readFile(file);
+  const text = data.toString("utf-8");
   const counts = {
     lines: text.split("\n").length - 1,
     words: text.split(/\s+/).filter((word) => word !== "").length,
-    bytes: Buffer.byteLength(text),
+    bytes: data.length,
   };
   process.stdout.write(formatLine(counts, file));
   total.lines += counts.lines;

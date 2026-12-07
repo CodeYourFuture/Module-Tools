@@ -10,7 +10,11 @@ for (const file of files) {
     const text = await fs.readFile(file, "utf-8");
     if (showNumbers || numberNonBlank) {
         const lines = text.split("\n");
-    lines.pop();
+    if (lines[lines.length -1] === ""){
+        lines.pop();
+    }
+    
+    
 
     let number = 1;
     for (const line of lines) {
