@@ -1,5 +1,6 @@
 import { program } from "commander";
-import { promises as fs } from "node:fs";
+import { createReadStream } from "node:fs";
+import { once } from "node:events";
 
 program
   .argument("<files...>", "List of files to concatenate")
@@ -13,36 +14,58 @@ program.parse();
 const files = program.args;
 const { n, b } = program.opts();
 
+async function writeChunk(data) {
+  if (!process.stdout.write(data)) {
+    await once(process.stdout, "drain");
+  }
+}
+
 async function main() {
-  let catAllData = "";
+  if (!n && !b) {
+    for (const file of files) {
+      const stream = createReadStream(file);
+      for await (const chunk of stream) {
+        await writeChunk(chunk);
+      }
+    }
+    return;
+  }
+
+  let lineNumber = 1;
+  let atLineStart = true;
 
   for (const file of files) {
-    const data = await fs.readFile(file, "utf8");
-    catAllData += data;
+    const stream = createReadStream(file, { encoding: "utf8" });
+
+    for await (const chunk of stream) {
+      let output = "";
+      let start = 0;
+
+      while (start < chunk.length) {
+        if (atLineStart) {
+          const shouldNumber = b ? chunk[start] !== "\n" : n;
+          if (shouldNumber) {
+            output += `${lineNumber++}\t`;
+          }
+          atLineStart = false;
+        }
+
+        const newlineIndex = chunk.indexOf("\n", start);
+        if (newlineIndex === -1) {
+          output += chunk.slice(start);
+          break;
+        }
+
+        output += chunk.slice(start, newlineIndex + 1);
+        start = newlineIndex + 1;
+        atLineStart = true;
+      }
+
+      if (output) {
+        await writeChunk(output);
+      }
+    }
   }
-
-  const endsWithNewline = catAllData.endsWith("\n");
-  let dataArray = catAllData === "" ? [] : catAllData.split("\n");
-
-  // A trailing newline produces a final empty element in the split array.
-  // Drop it so it isn't numbered as a phantom line; the newline is restored
-  // when the lines are joined back together.
-  if (endsWithNewline) {
-    dataArray.pop();
-  }
-
-  if (b) {
-    let lineNumber = 1;
-    dataArray = dataArray.map((line) =>
-      line ? `${lineNumber++}\t${line}` : line,
-    );
-  } else if (n) {
-    dataArray = dataArray.map((line, index) => `${index + 1}\t${line}`);
-  }
-
-  process.stdout.write(
-    dataArray.join("\n") + (endsWithNewline ? "\n" : ""),
-  );
 }
 
 main().catch((err) => {
