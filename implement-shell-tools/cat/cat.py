@@ -2,44 +2,62 @@
 """A small reimplementation of `cat`, using argparse to parse flags."""
 
 import argparse
+import shutil
 import sys
 
+CHUNK_SIZE = 65536
 
-def print_file(path, number_all, number_nonblank, line_number):
-    """Print one file. Blank lines are not numbered with -b.
 
-    The returned line number is the next number to use, so numbering can
-    continue across multiple files, like the real `cat`.
+def print_file(path, number_all, number_nonblank, line_number, at_line_start):
+    """Print one file as raw bytes. Blank lines are not numbered with -b.
+
+    Returns (exit_code, line_number, at_line_start) so numbering and line
+    boundaries continue across multiple files, like the real `cat`.
     """
     if path == "-":
-        stream = sys.stdin
+        stream = sys.stdin.buffer
         close_stream = False
     else:
         try:
-            stream = open(path, "r", encoding="utf-8", errors="replace", newline="")
+            stream = open(path, "rb")
         except OSError as error:
             print(f"cat: {path}: {error.strerror}", file=sys.stderr)
-            return 1, line_number
+            return 1, line_number, at_line_start
         close_stream = True
 
+    out = sys.stdout.buffer
+
     try:
-        for line in stream:
-            is_blank = line in ("\n", "\r\n")
+        if not number_all and not number_nonblank:
+            shutil.copyfileobj(stream, out, length=CHUNK_SIZE)
+            return 0, line_number, at_line_start
 
-            if number_nonblank and is_blank:
-                sys.stdout.write(line)
-                continue
+        while chunk := stream.read(CHUNK_SIZE):
+            start = 0
+            chunk_len = len(chunk)
 
-            if number_all or number_nonblank:
-                sys.stdout.write(f"{line_number:6}\t{line}")
-                line_number += 1
-            else:
-                sys.stdout.write(line)
+            while start < chunk_len:
+                if at_line_start:
+                    is_blank = chunk[start] == ord("\n")
+                    if number_all or (number_nonblank and not is_blank):
+                        out.write(f"{line_number:6}\t".encode("ascii"))
+                        line_number += 1
+                    at_line_start = False
+
+                newline_index = chunk.find(b"\n", start)
+                if newline_index == -1:
+                    out.write(chunk[start:])
+                    break
+
+                out.write(chunk[start : newline_index + 1])
+                start = newline_index + 1
+                at_line_start = True
     finally:
+        out.flush()
         if close_stream:
             stream.close()
 
-    return 0, line_number
+    return 0, line_number, at_line_start
 
 
 def main():
@@ -66,15 +84,16 @@ def main():
 
     paths = args.paths or ["-"]
 
-    # In GNU cat, -b takes precedence over -n.
+    # -b takes precedence over -n.
     number_all = args.n and not args.b
     number_nonblank = args.b
 
     exit_code = 0
     line_number = 1
+    at_line_start = True
     for path in paths:
-        file_exit_code, line_number = print_file(
-            path, number_all, number_nonblank, line_number
+        file_exit_code, line_number, at_line_start = print_file(
+            path, number_all, number_nonblank, line_number, at_line_start
         )
         if file_exit_code != 0:
             exit_code = file_exit_code
