@@ -24,12 +24,21 @@ def main():
                     line_number = 1
                     at_line_start = True
 
-                for line in lines:
-                    if at_line_start and (line != b"\n" if args.b else args.n):
-                        output.write(f"{line_number:6}\t".encode())
-                        line_number += 1
-                    output.write(line)
-                    at_line_start = line.endswith(b"\n")
+                if args.n or args.b:
+                    for line in lines:
+                        if at_line_start and (not args.b or line != b"\n"):
+                            output.write(f"{line_number:6}\t".encode())
+                            line_number += 1
+                        output.write(line)
+                        at_line_start = line.endswith(b"\n")
+                        if filename == "-":
+                            output.flush()
+                else:
+                    for chunk in iter(lambda: lines.read1(65536), b""):
+                        output.write(chunk)
+                        if filename == "-":
+                            output.flush()
+                output.flush()
         except OSError as error:
             print(f"cat: {filename}: {error.strerror}", file=sys.stderr)
             status = 1

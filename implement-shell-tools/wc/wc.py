@@ -1,4 +1,6 @@
 import argparse
+import os
+import stat
 import sys
 from contextlib import nullcontext
 
@@ -10,6 +12,36 @@ def count(source):
         words += len(line.decode(errors="replace").split())
         bytes_read += len(line)
     return lines, words, bytes_read
+
+
+def count_width(files, selected):
+    if sys.platform == "darwin":
+        return 7
+    if len(files) == 1 and sum(selected) == 1:
+        return 1
+
+    total_size = 0
+    minimum_width = 1
+    for filename in files:
+        try:
+            info = os.fstat(sys.stdin.fileno()) if filename == "-" else os.stat(filename)
+        except OSError:
+            # The counting loop reports errors in argument order.
+            pass
+        else:
+            if stat.S_ISREG(info.st_mode):
+                total_size += info.st_size
+            else:
+                minimum_width = 7
+
+    return max(minimum_width, len(str(total_size)))
+
+
+def print_counts(counts, name, width):
+    fields = " ".join(f"{value:{width}}" for value in counts)
+    if sys.platform == "darwin":
+        fields = " " + fields
+    print(f"{fields} {name}" if name else fields, flush=True)
 
 
 def main():
@@ -24,9 +56,11 @@ def main():
     if not any(selected):
         selected = (True, True, True)
 
-    rows = []
+    files = args.files or ["-"]
+    width = count_width(files, selected)
+    totals = [0] * sum(selected)
     status = 0
-    for filename in args.files or ["-"]:
+    for filename in files:
         try:
             source = nullcontext(sys.stdin.buffer) if filename == "-" else open(filename, "rb")
             with source as stream:
@@ -34,23 +68,13 @@ def main():
         except OSError as error:
             print(f"wc: {filename}: {error.strerror}", file=sys.stderr)
             status = 1
-            continue
+        else:
+            values = [value for value, show in zip(counts, selected) if show]
+            print_counts(values, filename if args.files else "", width)
+            totals = [total + value for total, value in zip(totals, values)]
 
-        rows.append(([value for value, show in zip(counts, selected) if show], filename if args.files else ""))
-
-    if len(args.files) > 1 and rows:
-        totals = [sum(column) for column in zip(*(counts for counts, _ in rows))]
-        rows.append((totals, "total"))
-
-    width = 7 if sys.platform == "darwin" else max(
-        (len(str(value)) for counts, _ in rows for value in counts),
-        default=1,
-    )
-    for counts, name in rows:
-        fields = " ".join(f"{value:{width}}" for value in counts)
-        if sys.platform == "darwin":
-            fields = " " + fields
-        print(f"{fields} {name}" if name else fields)
+    if len(files) > 1:
+        print_counts(totals, "total", width)
 
     return status
 
