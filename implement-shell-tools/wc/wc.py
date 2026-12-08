@@ -16,7 +16,10 @@ def count_stream(stream):
     byte_count = 0
     ends_in_word = False
 
-    while chunk := stream.read(CHUNK_SIZE):
+    # Use read1() instead of read() so at most one underlying OS read is made
+    # per iteration. On an interactive terminal, read() would keep waiting to
+    # fill CHUNK_SIZE and require pressing Ctrl+D twice to signal EOF.
+    while chunk := stream.read1(CHUNK_SIZE):
         lines += chunk.count(b"\n")
         byte_count += len(chunk)
 
@@ -33,27 +36,42 @@ def count_stream(stream):
 
 
 def compute_column_width(files, active_count):
-    """Match GNU `wc` column width calculation using file metadata."""
+    """Match GNU `wc` column width calculation using file metadata.
+
+    GNU `wc` chooses column alignment before reading any file contents:
+    - Single input + single flag (e.g. `wc -l file`): width 1 (no padding).
+    - Reading only from stdin with multiple columns: width 7 (unknown size).
+    - Multiple files or columns: right-align to the digit width of the total
+      byte size across regular files, with a minimum width of 7 if any input
+      is non-regular (such as stdin `-` or a directory).
+    """
+    # Rule 1: One file (or stdin) and one requested count needs no padding.
     if len(files) <= 1 and active_count == 1:
         return 1
 
+    # Rule 2: Stdin with multiple columns has no known size ahead of time.
     if not files:
         return 7
 
+    # Rule 3: Sum regular file sizes via stat() so widths stay aligned across
+    # all rows (including the final `total` row) without buffering file data.
     total_size = 0
     has_non_regular = False
 
     for path in files:
         if path == "-":
+            # Stdin has no stat size, so fall back to GNU wc's 7-char minimum.
             has_non_regular = True
             continue
         try:
             st = os.stat(path)
         except OSError:
+            # Missing/unreadable files will be reported during the main loop.
             continue
         if stat.S_ISREG(st.st_mode):
             total_size += st.st_size
         else:
+            # Directories, pipes, or device files don't have meaningful sizes.
             has_non_regular = True
 
     min_width = 7 if has_non_regular else 1
@@ -133,4 +151,4 @@ def main():
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    sys.exit(main())

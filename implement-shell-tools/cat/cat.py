@@ -2,7 +2,6 @@
 """A small reimplementation of `cat`, using argparse to parse flags."""
 
 import argparse
-import shutil
 import sys
 
 CHUNK_SIZE = 65536
@@ -28,15 +27,22 @@ def print_file(path, number_all, number_nonblank, line_number, at_line_start):
     out = sys.stdout.buffer
 
     try:
+        # Use read1() instead of read() so at most one underlying OS read is
+        # made per iteration. On an interactive terminal, read() would keep
+        # waiting to fill CHUNK_SIZE and require pressing Ctrl+D twice to EOF.
         if not number_all and not number_nonblank:
-            shutil.copyfileobj(stream, out, length=CHUNK_SIZE)
+            while chunk := stream.read1(CHUNK_SIZE):
+                out.write(chunk)
+                out.flush()
             return 0, line_number, at_line_start
 
-        while chunk := stream.read(CHUNK_SIZE):
+        while chunk := stream.read1(CHUNK_SIZE):
             start = 0
             chunk_len = len(chunk)
 
             while start < chunk_len:
+                # Only prefix a line number when we see the first byte of a line,
+                # so trailing newlines never produce a phantom line number.
                 if at_line_start:
                     is_blank = chunk[start] == ord("\n")
                     if number_all or (number_nonblank and not is_blank):
@@ -46,12 +52,16 @@ def print_file(path, number_all, number_nonblank, line_number, at_line_start):
 
                 newline_index = chunk.find(b"\n", start)
                 if newline_index == -1:
+                    # Partial line at end of chunk: write it and keep
+                    # at_line_start=False so the next chunk continues this line.
                     out.write(chunk[start:])
                     break
 
                 out.write(chunk[start : newline_index + 1])
                 start = newline_index + 1
                 at_line_start = True
+
+            out.flush()
     finally:
         out.flush()
         if close_stream:
@@ -102,4 +112,4 @@ def main():
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    sys.exit(main())
