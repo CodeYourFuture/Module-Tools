@@ -10,6 +10,9 @@ async function main() {
     allowPositionals: true,
   });
 
+  let lineNumber = 1;
+  let atLineStart = true;
+
   for (const file of files) {
     try {
       const contents = await readFile(file);
@@ -20,17 +23,18 @@ async function main() {
       }
 
       const lines = contents.toString("utf8").match(/[^\n]*\n|[^\n]+$/g) ?? [];
-      let lineNumber = 1;
 
       for (const line of lines) {
-        if (values.numberNonBlank && line === "\n") {
-          process.stdout.write(line);
-          continue;
+        const skipBlankLine = values.numberNonBlank && line === "\n";
+
+        if (atLineStart && !skipBlankLine) {
+          const number = String(lineNumber).padStart(6);
+          process.stdout.write(`${number}\t`);
+          lineNumber += 1;
         }
 
-        const number = String(lineNumber).padStart(6);
-        process.stdout.write(`${number}\t${line}`);
-        lineNumber += 1;
+        process.stdout.write(line);
+        atLineStart = line.endsWith("\n");
       }
     } catch (error) {
       console.error(`cat: ${error.message}`);
