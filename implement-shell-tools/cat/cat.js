@@ -1,4 +1,6 @@
+import { createReadStream } from "node:fs";
 import { readFile } from "node:fs/promises";
+import { pipeline } from "node:stream/promises";
 import { parseArgs } from "node:util";
 
 async function main() {
@@ -15,13 +17,12 @@ async function main() {
 
   for (const file of files) {
     try {
-      const contents = await readFile(file);
-
       if (!values.number && !values.numberNonBlank) {
-        process.stdout.write(contents);
+        await pipeline(createReadStream(file), process.stdout, { end: false });
         continue;
       }
 
+      const contents = await readFile(file);
       const lines = contents.toString("utf8").match(/[^\n]*\n|[^\n]+$/g) ?? [];
 
       for (const line of lines) {
