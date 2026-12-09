@@ -42,6 +42,7 @@ function main() {
   options.filePaths.forEach((filePath) => {
     // print current dir for each dir to
     // not cause confusion
+
     if (options.filePaths.length > 1 || options.recursive) {
       console.log(filePath + ":");
     }
@@ -55,6 +56,13 @@ function main() {
       });
 
       let toPrint = "";
+
+      // add current and back dirs just like ls does
+      if (options.all) {
+        toPrint += "./" + TAB;
+        toPrint += "../" + TAB;
+      }
+
       contents.forEach((i) => {
         // add slash if folder
         let addSlash = i.isFile() ? "" : "/";
@@ -77,6 +85,7 @@ function main() {
           toPrint += prefix + i.name + addSlash + suffix;
         }
       });
+
       process.stdout.write(toPrint + NEWLINE);
     } else {
       console.log(filePath);
