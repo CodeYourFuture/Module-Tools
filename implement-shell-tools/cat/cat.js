@@ -1,9 +1,10 @@
 #!/bin/nodejs
 
 const fs = require("fs");
-const TAB = "  ";
+const TAB = "\t";
 const NEWLINE = "\n";
 const PADDING_AMOUNT = 6;
+const SPACE = " ";
 
 // this function is meant to separate usable arguments
 // and the input(filePath) for the program
@@ -54,19 +55,15 @@ function main() {
         lines = data.split(NEWLINE);
 
         lines.forEach((line) => {
-          // ok this is unreasonably hard to understand for me but:
-          // you check that the line is not empty and that the
-          // "number-non-blank" is enabled
-          // or
-          // check whether the "number" option is enabled
-          // and then print the line no matter what even if it's empty
-          if ((line && options.numberNonblank) || options.number) {
+          if (options.number || line.length > 0) {
             // add padding at the left of the lineIndex
             // then one TAB and the line itself
             console.log(
-              lineIndex.toString().padStart(PADDING_AMOUNT, " ") + TAB + line,
+              lineIndex.toString().padStart(PADDING_AMOUNT, SPACE) + TAB + line,
             );
             lineIndex += 1;
+          } else {
+            console.log("");
           }
         });
       } else {
