@@ -75,10 +75,8 @@ function main() {
       });
 
       // count words
-      const word_split = data.split(SPACE || NEWLINE);
-      word_split.forEach((word) => {
-        words += 1;
-      });
+      const word_split = data.split(/\s+/).filter(Boolean);
+      words = word_split.length;
 
       // count bytes
       // +1 because newline doesnt count so we have to shift it
