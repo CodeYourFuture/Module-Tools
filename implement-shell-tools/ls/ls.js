@@ -2,7 +2,7 @@
 
 const fs = require("fs");
 const SPACE = " ";
-const TAB = "  ";
+const TAB = "\t";
 const NEWLINE = "\n";
 const PADDING_AMOUNT = 6;
 
@@ -56,12 +56,6 @@ function main() {
       });
 
       let toPrint = "";
-
-      // add current and back dirs just like ls does
-      if (options.all) {
-        toPrint += "./" + TAB;
-        toPrint += "../" + TAB;
-      }
 
       contents.forEach((i) => {
         // add slash if folder
