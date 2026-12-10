@@ -1,4 +1,9 @@
-// Bring in process from NodeJS, to write to the terminal (stdout).
+// A simple version of the `cat` command.
+// Prints one or more files, and can number the lines.
+// Usage: node cat.js [-n] [-b]  <files...>
+
+// Bring in process, to print with process.stdout.write().
+// Unlike console.log(), it does not add a new line at the end.
 import process from "node:process";
 
 // Bring in program from the commander library.
@@ -9,9 +14,7 @@ import { promises as fs } from "node:fs";
 
 program
   .name("cat")
-  .description(
-    "Print, number every line, number non empty lines for one or multiple files",
-  )
+  .description("Prints one or more files, and can number the lines.")
   // The user must give 1 or more files (... = many).
   .argument("<files...>", "The files to print")
   .option("-n, --number", "Number every line")
@@ -21,9 +24,25 @@ program
 program.parse();
 
 const filePaths = program.args;
+const options = program.opts();
 
-// Read each file and print it, one after the other.
+let lineNumber = 1;
+
 for (const filePath of filePaths) {
   const content = await fs.readFile(filePath, "utf-8");
-  process.stdout.write(content);
+  const linesForOneFile = content.split("\n");
+  linesForOneFile.pop(); // remove the last "" from the array.
+  linesForOneFile.forEach((line) => {
+    if (options.numberNonblank && line === "") {
+      // -b and empty line: print a newline with no number in front.
+      process.stdout.write(`\n`);
+    } else if (options.numberNonblank || options.number) {
+      // -b or -n: number the line. (-b wins over -n.)
+      process.stdout.write(`${String(lineNumber).padStart(6)}\t${line}\n`);
+      lineNumber++;
+    } else {
+      // no flag: print the line
+      process.stdout.write(`${line}\n`);
+    }
+  });
 }
