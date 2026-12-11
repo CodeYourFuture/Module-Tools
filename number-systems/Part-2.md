@@ -10,13 +10,11 @@ Q16: How can you test if a binary number is a power of two (e.g. 1, 2, 4, 8, 16,
 
 when the numbers of zeroes and ones are the same?
 
-Answer: It has to either be 1 in binary or 1 followed by however many zeroes. For example 1000, 1, 10 are all a power of two
+Answer: You can tell if it's a power of two when a binary number is starting from one and is followed by zeroes. So like this 0b1000 - is 8 which is a power of two
 
 Q17: If reading the byte 0x21 as an ASCII character, what character would it mean?
-0b - binary
-0x - hexadecimal
 
-I looked up the ascii table and it was !
+0x denotes that 21 is a hexadecimal number so then I will use that information to find it in the ASCII which has a hexadecimal column with all of the possible characters and their matching hexadecimal number. I can see that the hexadecimal 21 matches with the symbol ! (exclamation mark)
 
 Answer: !
 
