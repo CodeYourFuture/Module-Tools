@@ -1,4 +1,5 @@
 import argparse
+import sys
 
 parser = argparse.ArgumentParser(prog="cat", description="Print the contents of files")
 parser.add_argument("-n", action="store_true", help="Number all output lines")
@@ -7,19 +8,24 @@ parser.add_argument("paths", nargs="+", help="The files to print")
 args = parser.parse_args()
 
 for path in args.paths:
-    with open(path) as f:
-        text = f.read()
+    with open(path, "rb") as f:
+        data = f.read()
 
     if args.n or args.b:
-        lines = text.split("\n")
-        if lines[-1] == "":
+        lines = data.split(b"\n")
+        if lines[-1] == b"":
             lines.pop()
         number = 1
+        numbered = []
         for line in lines:
-            if args.b and line == "":
-                print()
+            if args.b and line == b"":
+                numbered.append(b"")
             else:
-                print(str(number).rjust(6) + "\t" + line)
+                numbered.append(str(number).rjust(6).encode() + b"\t" + line)
                 number += 1
+        result = b"\n".join(numbered)
+        if data.endswith(b"\n"):
+            result += b"\n"
+        sys.stdout.buffer.write(result)
     else:
-        print(text, end="")
+        sys.stdout.buffer.write(data)
