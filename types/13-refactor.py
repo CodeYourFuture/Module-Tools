@@ -20,7 +20,9 @@ class Laptop:
 def find_possible_laptops(laptops: list[Laptop], person: Person) -> list[Laptop]:
     possible_laptops = []
     for laptop in laptops:
-        if laptop.operating_system in person.preferred_operating_systems:
+        if laptop.operating_system.lower() in [
+            os.lower() for os in person.preferred_operating_systems
+        ]:
             possible_laptops.append(laptop)
     return possible_laptops
 
