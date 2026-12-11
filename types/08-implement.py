@@ -1,17 +1,38 @@
+from datetime import date
+
+
 class Person:
-    def __init__(self, name: str, age: int, preferred_car_brand: str):
+    def __init__(
+        self, name: str, date_of_birth: date, preferred_car_brand: str
+    ) -> None:
         self.name = name
-        self.age = age
+        self.date_of_birth = date_of_birth
         self.preferred_car_brand = preferred_car_brand
 
-def drivers_license_check(person: Person):
-  if person.is_adult():
-    return 'Valid drivers license'
+    def is_adult(self) -> bool:
+        return self.age >= 18
 
-  return 'This person is underage!'
+    @property
+    def age(self) -> int:
+        today = date.today()
+        dob = self.date_of_birth
+        return (
+            # If the birthday hasn't occurred yet this year, subtract 1 from the year difference
+            today.year
+            - dob.year
+            - ((today.month, today.day) < (dob.month, dob.day))
+        )
 
-imran = Person("Imran", 22, "Mercedes")
-print(drivers_license_check(imran)) # should return 'Valid drivers license'
+
+def drivers_license_check(person: Person) -> str:
+    if person.is_adult():
+        return "Valid drivers license"
+
+    return "This person is underage!"
+
+
+imran = Person("Imran", date(2004, 12, 11), "Mercedes")
+print(drivers_license_check(imran))  # should return 'Valid drivers license'
 
 # TASK 8:
 #
@@ -24,5 +45,10 @@ print(drivers_license_check(imran)) # should return 'Valid drivers license'
 #
 # Try to run your code now and observe how this change breaks your code.
 # What kind of error do you get? Is it helpful in identifying where your next change needs to be?
-#
+# I am getting an `AttributeError`: 'Person' object has no attribute 'age'.
+# It is helpfull and I know exactly what to do:
+# I need to change the instantiation of an object to have date of
+# birth instead of age, and then I could make a dynamic property function
+# which will allow me to calculate the age from the date_of_birth and
+# today's date.
 # Now update only the `is_adult` method to fix the error and check everything works correctly.

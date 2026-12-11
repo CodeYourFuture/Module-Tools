@@ -1,21 +1,30 @@
-class Person:
-    def __init__(self, name: str, age: int, preferred_car_brand: str):
-        self.name = name
-        self.age = age
-        self.preferred_car_brand = preferred_car_brand
+from dataclasses import dataclass
 
-    def is_adult(self):
+
+@dataclass(frozen=True)
+class Person:
+    name: str
+    age: int
+    preferred_car_brand: str
+
+    def is_adult(self) -> bool:
         return self.age >= 18
 
-def drivers_license_check(person: Person):
-  if person.is_adult():
-    return 'Valid drivers license'
+    def greet(self) -> str:
+        return f"Hello {self.name}!"
 
-  return 'This person is underage!'
+
+def drivers_license_check(person: Person) -> str:
+    if person.is_adult():
+        return "Valid drivers license"
+
+    return "This person is underage!"
+
 
 imran = Person("Imran", 22, "Mercedes")
-print(imran) # should print out all fields
-print(drivers_license_check(imran)) # should return 'Valid drivers license'
+print(imran)  # should print out all fields
+print(imran.greet())  # should return 'Hello Imran!'
+print(drivers_license_check(imran))  # should return 'Valid drivers license'
 
 
 # TASK 10.1:
@@ -30,4 +39,7 @@ print(drivers_license_check(imran)) # should return 'Valid drivers license'
 # TASK 10.3:
 # Read the @dataclass documentation here: https://docs.python.org/3/library/dataclasses.html
 # Explain what `frozen=True` does to the class?
+# Setting frozen=True makes a dataclass immutable, meaning that once an object is created, its attributes cannot be changed. If you try to modify an attribute, Python raises a FrozenInstanceError. This is useful for protecting data from accidental modifications.
+
 # What other options could you play around with and explore? Offer suggestions for any that would be useful here.
+# Some useful options are `order=True`, which allows objects to be compared and sorted; `slots=True`, which restricts the creation of additional attributes and can reduce memory usage; and kw_only=True, which requires keyword arguments when creating objects. These options provide more control over how classes and their instances behave.

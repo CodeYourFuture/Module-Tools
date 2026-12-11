@@ -1,10 +1,18 @@
 from dataclasses import dataclass
+from enum import Enum
+
+
+class OperatingSystem(Enum):
+    UBUNTU = "ubuntu"
+    ARCH = "arch"
+    MACOS = "macos"
+
 
 @dataclass(frozen=True)
 class Person:
     name: str
     age: int
-    preferred_operating_system: str
+    preferred_operating_system: OperatingSystem
 
 
 @dataclass(frozen=True)
@@ -13,7 +21,7 @@ class Laptop:
     manufacturer: str
     model: str
     screen_size_in_inches: float
-    operating_system: str
+    operating_system: OperatingSystem
 
 
 def find_possible_laptops(laptops: list[Laptop], person: Person) -> list[Laptop]:
@@ -24,22 +32,76 @@ def find_possible_laptops(laptops: list[Laptop], person: Person) -> list[Laptop]
     return possible_laptops
 
 
+def get_operating_system() -> OperatingSystem | None:
+    print("\nAvailable operating systems:")
+
+    for os in OperatingSystem:
+        print(f"- {os.value}")
+
+    user_input_os = input("Preferred operating system: ").strip().lower()
+
+    if "ubuntu" in user_input_os:
+        user_input_os = "ubuntu"
+    elif "arch" in user_input_os:
+        user_input_os = "arch"
+    elif "macos" in user_input_os:
+        user_input_os = "macos"
+    try:
+        return OperatingSystem(user_input_os)
+
+    except ValueError:
+        print("Sorry, that operating system is not supported.")
+        return None
+
+
+def get_person() -> Person | None:
+    name = input("\nEnter your name: ").strip()
+
+    if not name:
+        print("Name cannot be empty.")
+        return None
+
+    try:
+        age = int(input("Enter your age: "))
+        if age < 0:
+            print("Age cannot be negative.")
+            return None
+    except ValueError:
+        print("Please enter a valid number for your age.")
+        return None
+
+    preferred_os = get_operating_system()
+
+    if preferred_os is None:
+        return None
+
+    return Person(name=name, age=age, preferred_operating_system=preferred_os)
+
+
 people = [
-    Person(name="Imran", age=22, preferred_operating_system="ubuntu"),
-    Person(name="Eliza", age=34, preferred_operating_system="arch"),
+    Person("Imran", 22, OperatingSystem.UBUNTU),
+    Person("Eliza", 34, OperatingSystem.ARCH),
 ]
 
 laptops = [
-    Laptop(id=1, manufacturer="Dell", model="XPS", screen_size_in_inches=13, operating_system="arch"),
-    Laptop(id=2, manufacturer="Dell", model="XPS", screen_size_in_inches=15, operating_system="ubuntu"),
-    Laptop(id=3, manufacturer="Dell", model="XPS", screen_size_in_inches=15, operating_system="ubuntu"),
-    Laptop(id=4, manufacturer="Apple", model="macBook", screen_size_in_inches=13, operating_system="macos"),
+    Laptop(1, "Dell", "XPS", 13, OperatingSystem.ARCH),
+    Laptop(2, "Dell", "XPS", 15, OperatingSystem.UBUNTU),
+    Laptop(3, "Dell", "XPS", 15, OperatingSystem.UBUNTU),
+    Laptop(4, "Apple", "MacBook", 13, OperatingSystem.MACOS),
 ]
+
+new_person = get_person()
+
+if new_person is not None:
+    people.append(new_person)
 
 for person in people:
     possible_laptops = find_possible_laptops(laptops, person)
-    print(f"Possible laptops for {person.name}: {possible_laptops}")
 
+    if possible_laptops:
+        print(f"\nPossible laptops for {person.name}: {possible_laptops}")
+    else:
+        print(f"\nNo matching laptops found for {person.name}.")
 # TASK 14
 # The above code currently handles operating systems as strings.
 #

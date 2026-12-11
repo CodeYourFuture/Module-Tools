@@ -1,14 +1,23 @@
 from dataclasses import dataclass
 
+
 @dataclass(frozen=True)
 class Animal:
     name: str
     size: str
 
+    def __str__(self):
+        return f"{self.name} ({self.size} size)"
+
+
 @dataclass(frozen=True)
 class Person:
     name: str
     age: int
+
+    def __str__(self):
+        return f"{self.name} ({self.age} years old)"
+
 
 @dataclass(frozen=True)
 class Tree[T]:
@@ -18,7 +27,8 @@ class Tree[T]:
     def print_tree(self):
         print(self.parent)
         for child in self.children:
-            print(child)
+            print(f"- {child}")
+
 
 fatma = Person(name="Fatma", age=4)
 aisha = Person(name="Aisha", age=6)
@@ -56,3 +66,20 @@ species_tree.print_tree()
 # Think of another type of data that can be organised into a tree.
 #
 # Add a new class for this, instantiate some variables, and have the existing `Tree` class print it out.
+
+
+@dataclass(frozen=True)
+class File:
+    name: str
+    size: int
+
+    def __str__(self):
+        return f"{self.name} ({self.size} KB)"
+
+
+file1 = File("main.py", 15)
+file2 = File("README.md", 5)
+
+file_tree = Tree[File](parent=File("Project folder", 0), children=[file1, file2])
+
+file_tree.print_tree()
