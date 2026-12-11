@@ -18,7 +18,7 @@ Answer: !
 
 Q18: If reading the byte 0x21 as a greyscale colour, as described in "Approaches for Representing Colors and Images", what colour would it mean?
 
-Answer: Should be somewhere between completely black and dark grey as the value is 33
+Answer: 0x21 is 33 in decimal. Greyscale goes from 0 which is black, to 255 which is white. 33 is a very dark grey because it's closer to zero than 255
 
 Q19: If reading the bytes 0xAA00FF as a sequence of three one-byte decimal numbers, what decimal numbers would they be?
 
