@@ -16,7 +16,7 @@ class Person:
 @dataclass(frozen=True)
 class FamilyTree:
     parent: Person
-    members: list
+    members: list[Person]
 
 
 pet = Animal(name="Gromit", species="Dog")
@@ -46,3 +46,6 @@ print_family_tree(family)
 # Therefore, we are getting `AttributeError: 'Animal' object has no attribute 'age'`.
 # Mypy doesn't catch this because there's no definition of the object class  of the
 # elements inside of the members list.
+# Following the instructions, I've changed the FamilyTree attribute:
+# `members: list[Person]`, so that mypy could catch the bug of an object that
+# doesn't correspond to Person type (class).
