@@ -19,5 +19,8 @@ print(double(10))
 #  if not.
 #  We could also use type hints in the function definition:
 #  `def double(number: float) -> float:`
+#  Note that Python does not enforce type hints at runtime — if a caller passes a string,
+#  Python will still run the function and repeat the string unless there is also a runtime check.
+#  Type hints instead allow static type checkers like mypy to catch the bug before running the code.
 #  Also, we could take into consideration that the function want's to triple the value, not double, so, maybe
 #  we should change the function name to `def triple(number):`.

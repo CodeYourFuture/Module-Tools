@@ -19,7 +19,7 @@ print(half(22))
 # Prediction:
 # The half of 22 will be printed out as a float 11.0
 # What actually happens and why:
-# It happened as predicted. When dividing in Python the result is by default a boolean,
+# It happened as predicted. When dividing in Python with `/`, the result is always a float,
 # even if there's no remainder.
 
 # print(half("22"))

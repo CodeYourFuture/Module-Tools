@@ -1,52 +1,37 @@
-from datetime import datetime
+from datetime import date
 
 
 class Person:
     def __init__(
-        self, name: str, date_of_birth: datetime | str, preferred_car_brand: str
-    ):
+        self, name: str, date_of_birth: date, preferred_car_brand: str
+    ) -> None:
         self.name = name
         self.date_of_birth = date_of_birth
         self.preferred_car_brand = preferred_car_brand
 
-    # @property
-    # def date_of_birth(self) -> datetime:
-    #     return self._date_of_birth
-    #
-    # @date_of_birth.setter
-    # def date_of_birtyh(self, value: dt.datetime | str):
-    #     if isinstance(value, str):
-    #         self._date_of_birth = datetime.fromisoformat(value)
-    #     elif isinstance(value, datetime):
-    #         self.__date_of_birth = value
-    #     else:
-    #         raise TypeError(
-    #             "date_of_birth must be a datetime object or ISO format string."
-    #         )
-
-    def is_adult(self):
+    def is_adult(self) -> bool:
         return self.age >= 18
 
     @property
-    def age(self):
-        today = datetime.today().date()
-        dob = datetime.fromisoformat(self.date_of_birth).date()
+    def age(self) -> int:
+        today = date.today()
+        dob = self.date_of_birth
         return (
             # If the birthday hasn't occurred yet this year, subtract 1 from the year difference
             today.year
             - dob.year
-            - (not ((today.month, today.day) >= (dob.month, dob.day)))
+            - ((today.month, today.day) < (dob.month, dob.day))
         )
 
 
-def drivers_license_check(person: Person):
+def drivers_license_check(person: Person) -> str:
     if person.is_adult():
         return "Valid drivers license"
 
     return "This person is underage!"
 
 
-imran = Person("Imran", "2004-12-11", "Mercedes")
+imran = Person("Imran", date(2004, 12, 11), "Mercedes")
 print(drivers_license_check(imran))  # should return 'Valid drivers license'
 
 # TASK 8:

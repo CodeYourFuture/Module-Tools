@@ -90,11 +90,6 @@ laptops = [
     Laptop(4, "Apple", "MacBook", 13, OperatingSystem.MACOS),
 ]
 
-for person in people:
-    possible_laptops = find_possible_laptops(laptops, person)
-    print(f"Possible laptops for {person.name}: {possible_laptops}")
-
-
 new_person = get_person()
 
 if new_person is not None:
@@ -106,7 +101,7 @@ for person in people:
     if possible_laptops:
         print(f"\nPossible laptops for {person.name}: {possible_laptops}")
     else:
-        print("No matching laptops found.")
+        print(f"\nNo matching laptops found for {person.name}.")
 # TASK 14
 # The above code currently handles operating systems as strings.
 #

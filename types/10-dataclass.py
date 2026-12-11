@@ -7,14 +7,14 @@ class Person:
     age: int
     preferred_car_brand: str
 
-    def is_adult(self):
+    def is_adult(self) -> bool:
         return self.age >= 18
 
-    def greet(self):
-        return f"Hello {person.name}"
+    def greet(self) -> str:
+        return f"Hello {self.name}!"
 
 
-def drivers_license_check(person: Person):
+def drivers_license_check(person: Person) -> str:
     if person.is_adult():
         return "Valid drivers license"
 
@@ -23,6 +23,7 @@ def drivers_license_check(person: Person):
 
 imran = Person("Imran", 22, "Mercedes")
 print(imran)  # should print out all fields
+print(imran.greet())  # should return 'Hello Imran!'
 print(drivers_license_check(imran))  # should return 'Valid drivers license'
 
 
