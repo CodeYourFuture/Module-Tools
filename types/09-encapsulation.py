@@ -4,7 +4,18 @@
 #
 # Think of some examples and in your own words write down some benefits and trade-offs of using encapsulation in classes:
 #
+## Example: a cash machine. You use the buttons (public), but the money
+# and wiring are hidden inside (private).
 #
+# Benefits:
+# - Data is protected: nobody can change it by accident (like imran.name = "Eliza").
+# - The inside can change (be faster, store data differently) without breaking other people's code.
+# - Users only need to learn the public methods, not how it works inside.
+# - Easier to test: only test the public methods.
+#
+# Trade-offs:
+# - More code to write (extra methods like get_name()).
+# - Less flexible: you can't quickly reach in and read or change the data.
 #
 
 # STRETCH TASK 9.1
