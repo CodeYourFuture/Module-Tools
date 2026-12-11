@@ -4,21 +4,27 @@ from dataclasses import dataclass
 class Animal:
     name: str
     size: str
+    def __str__(self) -> str:
+        return f"{self.name} ({self.size} size)"
+
+
 
 @dataclass(frozen=True)
 class Person:
     name: str
     age: int
+    def __str__(self) -> str:
+        return f"{self.name} ({self.age} years old)"
 
 @dataclass(frozen=True)
 class Tree[T]:
     parent: T
     children: list[T]
 
-    def print_tree(self):
+    def print_tree(self) -> None:
         print(self.parent)
         for child in self.children:
-            print(child)
+            print(f"- {child}")
 
 fatma = Person(name="Fatma", age=4)
 aisha = Person(name="Aisha", age=6)
@@ -32,6 +38,7 @@ species_tree = Tree[Animal](parent=mammals, children=[cats, dogs])
 
 family_tree.print_tree()
 species_tree.print_tree()
+
 
 # TASK 12:
 # We are going to improve the printing in the above code.
