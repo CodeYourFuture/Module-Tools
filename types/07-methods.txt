@@ -14,7 +14,7 @@ Method (associated with a class):
 - It can access and manipulate the data (attributes) associated with the object using self (for instance methods).
 
 Advantages of methods over functions:
-1. Methods keep functionality and the data it operates on together (encapsulation).
+1. Methods keep functionality and the data it operates on together.
 2. Methods can access and modify object attributes directly through self, without having to pass them as arguments every time.
 3. Multiple objects can use the same methods while maintaining their own individual data.
 4. Methods support object-oriented programming concepts such as inheritance and polymorphism.
