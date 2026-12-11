@@ -13,7 +13,7 @@ class Person:
 @dataclass(frozen=True)
 class FamilyTree:
     parent: Person
-    members: list
+    members: list[Person]
 
 pet = Animal(name="Gromit", species="Dog")
 fatma = Person(name="Fatma", age=4)
@@ -33,3 +33,9 @@ print_family_tree(family)
 # There is a bug in this code. Can you spot it?
 # Run your code through mypy. Does mypy spot it?
 # Offer an explanation for what is happening.
+# Answers:
+# The bug: the pet (an Animal) is in the family members, but Animals have no age,
+# so printing child.age crashes with AttributeError.
+# mypy did NOT spot it at first, because "members: list" can hold anything.
+# After changing it to "members: list[Person]", mypy spots it:
+# "List item 2 has incompatible type Animal; expected Person".
