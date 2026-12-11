@@ -68,7 +68,7 @@ print(values.max_gap_between_values())
 
 unsorted_values = ImmutableNumberList([1, 19, 7, 13, 4])
 print(unsorted_values.largest())
-print(unsorted_values.max_gap_between_values())  # This doesn't work - the superclass doesn't define this method.
+#print(unsorted_values.max_gap_between_values())  # This doesn't work - the superclass doesn't define this method.
 
 
 # TASK 15
@@ -77,6 +77,8 @@ print(unsorted_values.max_gap_between_values())  # This doesn't work - the super
 # Answer the following questions, writing your answers in the file, before checking the answers.
 #
 # Q1: If you know in advance you need to frequently access the largest item of the list, which class will be more efficient and why?
-#
+#  SortedImmutableNumberList. It sorts once when it is made,
+# so largest() just takes the last item, instead of checking every number each time.
 # Q2: If you know in advance you will be initialising many of them repeatedly, which class will be more efficient and why?
-#
+#  ImmutableNumberList. It only copies the numbers when it is made,
+# but the sorted one has to sort every time, which is extra work.
