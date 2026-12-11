@@ -70,10 +70,6 @@ Answer: The largest number is 1111 or 15. To represent 0 you would use 0000
 
 Q8: How many bits would you need in order to store the numbers between 0 and 255 inclusive?
 
-you need to find a number that produces less than 255 in this formula 2^n+1
-
-so for this we'd use 2^8 which gives us 256
-
 There are 256 numbers in 2 to the power of 8 because we count the zero too. The smallest power of two that gives us 256 is 8.
 
 Answer: 8 bits
