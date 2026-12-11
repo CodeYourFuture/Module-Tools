@@ -16,7 +16,7 @@ print(half(22))
 # Prediction:
 # What actually happens and why:
 
-print(half("22"))
+#print(half("22"))
 # Prediction:
 # What actually happens and why:
 
@@ -28,11 +28,11 @@ print(double("22"))
 # Prediction:
 # What actually happens and why:
 
-print(second(22))
+#print(second(22))
 # Prediction:
 # What actually happens and why:
 
-print(second(0x16))
+#print(second(0x16))
 # Prediction:
 # What actually happens and why:
 
