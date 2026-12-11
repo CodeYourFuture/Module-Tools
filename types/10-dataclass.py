@@ -1,11 +1,15 @@
+from dataclasses import dataclass
+@dataclass(frozen=True)
 class Person:
-    def __init__(self, name: str, age: int, preferred_car_brand: str):
-        self.name = name
-        self.age = age
-        self.preferred_car_brand = preferred_car_brand
+    name: str
+    age: int
+    preferred_car_brand: str
 
-    def is_adult(self):
+    def is_adult(self) -> bool:
         return self.age >= 18
+    
+    def greet(self) -> str:
+        return f"Hello {self.name}!"
 
 def drivers_license_check(person: Person):
   if person.is_adult():
@@ -17,7 +21,8 @@ imran = Person("Imran", 22, "Mercedes")
 print(imran) # should print out all fields
 print(drivers_license_check(imran)) # should return 'Valid drivers license'
 
-
+print(imran == Person("Imran", 22, "Mercedes"))
+print(imran.greet())
 # TASK 10.1:
 # Convert the above `Person` class into a value type using `@dataclass`
 # so you can print the class (and see it's type and properties)
@@ -30,4 +35,9 @@ print(drivers_license_check(imran)) # should return 'Valid drivers license'
 # TASK 10.3:
 # Read the @dataclass documentation here: https://docs.python.org/3/library/dataclasses.html
 # Explain what `frozen=True` does to the class?
+
 # What other options could you play around with and explore? Offer suggestions for any that would be useful here.
+# frozen=True makes the object immutable: after it is created, you can't change
+# its fields (imran.age = 30 gives a FrozenInstanceError). Good for value objects.
+# Other options: order=True (compare and sort people with < and >),
+# kw_only=True (must name each argument, so you can't mix up name and car brand).
