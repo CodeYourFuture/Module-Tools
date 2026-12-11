@@ -36,7 +36,7 @@ print(person1.get_full_name())
 
 person2 = Parent("Elizaveta", "Alekseeva")
 print(person2.get_name())
-print(person2.get_full_name())
-person2.change_last_name("Tyurina")
+#print(person2.get_full_name()) # Error: Parent has no get_full_name method. Only Child has it.
+#person2.change_last_name("Tyurina") # Error: Parent has no change_last_name method. Only Child has it.
 print(person2.get_name())
-print(person2.get_full_name())
+#print(person2.get_full_name()) # Error: same reason, Parent has no get_full_name.
