@@ -1,5 +1,6 @@
 from typing import Iterable, Optional
 
+
 class ImmutableNumberList:
     # We accept any `Iterable[int]` here, so can construct with a list, a set, or anything else that can be iterated.
     def __init__(self, elements: Iterable[int]):
@@ -68,7 +69,9 @@ print(values.max_gap_between_values())
 
 unsorted_values = ImmutableNumberList([1, 19, 7, 13, 4])
 print(unsorted_values.largest())
-print(unsorted_values.max_gap_between_values())  # This doesn't work - the superclass doesn't define this method.
+print(
+    unsorted_values.max_gap_between_values()
+)  # This doesn't work - the superclass doesn't define this method.
 
 
 # TASK 15
@@ -77,6 +80,8 @@ print(unsorted_values.max_gap_between_values())  # This doesn't work - the super
 # Answer the following questions, writing your answers in the file, before checking the answers.
 #
 # Q1: If you know in advance you need to frequently access the largest item of the list, which class will be more efficient and why?
+# SortedImmutableNumberList is more efficient because it sorts the elements once during initialisation. After that, finding the largest element is much faster because it simply retrieves the last element, whereas ImmutableNumberList needs to iterate through all elements each time.
 #
 # Q2: If you know in advance you will be initialising many of them repeatedly, which class will be more efficient and why?
-#
+# ImmutableNumberList will be more efficient because its constructor simply copies the elements without sorting them. SortedImmutableNumberList takes longer to initialise because it needs to sort all the elements first. Also, longer lists would take more time to be sorted.
+# Therefore, if you frequently create new instances but don't need sorted elements, ImmutableNumberList is the better choice.
