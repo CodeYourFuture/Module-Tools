@@ -1,10 +1,16 @@
 from dataclasses import dataclass
+from enum import Enum
+
+class OperatingSystem(Enum):
+    MACOS = "macOS"
+    ARCH = "Arch Linux"
+    UBUNTU = "Ubuntu"
 
 @dataclass(frozen=True)
 class Person:
     name: str
     age: int
-    preferred_operating_system: str
+    preferred_operating_system: OperatingSystem
 
 
 @dataclass(frozen=True)
@@ -13,7 +19,7 @@ class Laptop:
     manufacturer: str
     model: str
     screen_size_in_inches: float
-    operating_system: str
+    operating_system: OperatingSystem
 
 
 def find_possible_laptops(laptops: list[Laptop], person: Person) -> list[Laptop]:
@@ -23,18 +29,46 @@ def find_possible_laptops(laptops: list[Laptop], person: Person) -> list[Laptop]
             possible_laptops.append(laptop)
     return possible_laptops
 
+def parse_operating_system(text: str) -> OperatingSystem | None:
+    cleaned = text.strip().lower()
+    for operating_system in OperatingSystem:
+        if cleaned == operating_system.value.lower() or cleaned == operating_system.name.lower():
+            return operating_system
+    return None
+
+
+def ask_for_age() -> int:
+    while True:
+        text = input("Age: ").strip()
+        if text.isdigit():
+            return int(text)
+        print("Please type your age as a whole number, like 25.")
+
+
+def ask_for_operating_system() -> OperatingSystem:
+    choices = ", ".join(operating_system.value for operating_system in OperatingSystem)
+    while True:
+        text = input(f"Preferred operating system ({choices}): ")
+        operating_system = parse_operating_system(text)
+        if operating_system is not None:
+            return operating_system
+        print(f"Sorry, I don't know '{text.strip()}'. Please choose one of: {choices}.")
 
 people = [
-    Person(name="Imran", age=22, preferred_operating_system="ubuntu"),
-    Person(name="Eliza", age=34, preferred_operating_system="arch"),
+    Person(name="Imran", age=22, preferred_operating_system=OperatingSystem.UBUNTU),
+    Person(name="Eliza", age=34, preferred_operating_system=OperatingSystem.ARCH),
 ]
 
 laptops = [
-    Laptop(id=1, manufacturer="Dell", model="XPS", screen_size_in_inches=13, operating_system="arch"),
-    Laptop(id=2, manufacturer="Dell", model="XPS", screen_size_in_inches=15, operating_system="ubuntu"),
-    Laptop(id=3, manufacturer="Dell", model="XPS", screen_size_in_inches=15, operating_system="ubuntu"),
-    Laptop(id=4, manufacturer="Apple", model="macBook", screen_size_in_inches=13, operating_system="macos"),
+    Laptop(id=1, manufacturer="Dell", model="XPS", screen_size_in_inches=13, operating_system=OperatingSystem.ARCH),
+    Laptop(id=2, manufacturer="Dell", model="XPS", screen_size_in_inches=15, operating_system=OperatingSystem.UBUNTU),
+    Laptop(id=3, manufacturer="Dell", model="XPS", screen_size_in_inches=15, operating_system=OperatingSystem.UBUNTU),
+    Laptop(id=4, manufacturer="Apple", model="macBook", screen_size_in_inches=13, operating_system=OperatingSystem.MACOS),
 ]
+name = input("Name: ").strip()
+age = ask_for_age()
+preferred_operating_system = ask_for_operating_system()
+people.append(Person(name=name, age=age, preferred_operating_system=preferred_operating_system))
 
 for person in people:
     possible_laptops = find_possible_laptops(laptops, person)
