@@ -8,9 +8,7 @@ The answers to these questions will require a bit of explanation, not just a sim
 
 Q16: How can you test if a binary number is a power of two (e.g. 1, 2, 4, 8, 16, ...)?
 
-when the numbers of zeroes and ones are the same?
-
-Answer: You can tell if it's a power of two when a binary number is starting from one and is followed by zeroes. So like this 0b1000 - is 8 which is a power of two
+Answer: You can tell if it's a power of two when a binary number starts from one and is followed by zeroes. So for example 0b1000 - is a power of two
 
 Q17: If reading the byte 0x21 as an ASCII character, what character would it mean?
 
