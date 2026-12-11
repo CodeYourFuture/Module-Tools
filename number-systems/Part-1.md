@@ -76,7 +76,23 @@ Answer: 8 bits
 
 Q9: How many bits would you need in order to store the numbers between 0 and 3 inclusive?
 
-two bits using the previous formula
+it will two bits because 1 bit only holds the decimals 0 or 1. To store all four number like 0, 1, 2, 3 you need four combinations and that takes two bits. 
+
+this represents a zero in decimal
+8421
+0000
+
+this represents a one in decimal
+8421
+0001
+
+this represents a two in decimal
+8421
+0010
+
+this represents a three in decimal
+8421
+0011
 
 Answer: 2
 
