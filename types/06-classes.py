@@ -4,18 +4,18 @@ class Person:
         self.age = age
         self.preferred_operating_system = preferred_operating_system
 
-imran = Person("Imran", 22, OperatingSystem.UBUNTU)
+imran = Person("Imran", 22, "Ubuntu")
 print(imran.name)
 #print(imran.address)
 
 eliza = Person("Eliza", 34, "Arch Linux")
 print(eliza.name)
 def likes_apple(person: Person) -> bool:
-    return person.preferred_operating_system in [OperatingSystem.MACOS, "iOS"]
+    return person.preferred_operating_system in ["macOS", "iOS"]
 
 
 print(likes_apple(imran))
-print(likes_apple(Person("Sisay", 30, OperatingSystem.MACOS)))
+print(likes_apple(Person("Sisay", 30, "macOS")))
 #print(eliza.address)
 
 # TASK 6.1:
@@ -24,7 +24,7 @@ print(likes_apple(Person("Sisay", 30, OperatingSystem.MACOS)))
 # TASK 6.2:
 # Create a new function in this file called likes_apple
 # It should take a person as parameter
-# It returns true if the preferred operating system is OperatingSystem.MACOS or "iOS"
+# It returns true if the preferred operating system is "macOS" or "iOS"
 # It should return false for any other preferred os
 # Add all the appropriate type annotations and test it has no errors in mypy
 

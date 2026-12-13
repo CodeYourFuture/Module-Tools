@@ -1,7 +1,7 @@
 imran = {
   "name": "Imran",
   "age": 22,
-  "preferred_operating_system": OperatingSystem.UBUNTU,
+  "preferred_operating_system": "Ubuntu",
 }
 
 eliza = {
