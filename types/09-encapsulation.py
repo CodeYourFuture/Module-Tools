@@ -8,7 +8,10 @@
 # and wiring are hidden inside (private).
 #
 # Benefits:
-# - Data is protected: nobody can change it by accident (like imran.name = "Eliza").
+# - Private data is protected: in the class below, age is private (__age),
+#   so other code can't read or change it directly. But name is still public,
+#   so imran.name = "Eliza" would still work. If name were private too, with a
+#   get_name() method, that accident would be impossible.
 # - The inside can change (be faster, store data differently) without breaking other people's code.
 # - Users only need to learn the public methods, not how it works inside.
 # - Easier to test: only test the public methods.
