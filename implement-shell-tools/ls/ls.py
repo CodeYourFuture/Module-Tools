@@ -9,6 +9,7 @@ parser.add_argument("paths", nargs="*", default=["."], help="Files or folders to
 args = parser.parse_args()
 
 one_per_line = args.one or not sys.stdout.isatty()
+exit_code = 0
 
 
 def sort_names(names):
@@ -23,8 +24,13 @@ def print_names(names):
         print("\t".join(names))
 
 
-files = [path for path in args.paths if not os.path.isdir(path)]
+missing = [path for path in args.paths if not os.path.exists(path)]
+files = [path for path in args.paths if os.path.exists(path) and not os.path.isdir(path)]
 folders = [path for path in args.paths if os.path.isdir(path)]
+
+for path in sort_names(missing):
+    print(f"ls: {path}: No such file or directory", file=sys.stderr)
+    exit_code = 1
 
 if len(files) > 0:
     print_names(sort_names(files))
@@ -41,3 +47,5 @@ for folder in sort_names(folders):
     else:
         print_names([name for name in names if not name.startswith(".")])
     printed_something = True
+
+sys.exit(exit_code)
