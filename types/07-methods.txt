@@ -1,5 +1,13 @@
 TASK 7:
 Answer the following questions:
 What is the difference between a method and a function?
+Difference: 
+A method belongs to a class and is called on an instance (imran.is_adult()), and it gets the instance as self. 
+A function is separate, and you pass the data in (is_adult(imran)).
 Can you give some advantages of methods over functions?
 
+Advantages of methods:
+1. Data and behaviour stay together in one place.
+2. Easy to find: type imran. and the editor shows everything a Person can do.
+3. If the inside of the class changes, you only fix the method, not every place that uses it.
+4. No name clashes: many classes can each have their own is_adult.

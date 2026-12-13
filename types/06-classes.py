@@ -6,11 +6,17 @@ class Person:
 
 imran = Person("Imran", 22, "Ubuntu")
 print(imran.name)
-print(imran.address)
+#print(imran.address)
 
 eliza = Person("Eliza", 34, "Arch Linux")
 print(eliza.name)
-print(eliza.address)
+def likes_apple(person: Person) -> bool:
+    return person.preferred_operating_system in ["macOS", "iOS"]
+
+
+print(likes_apple(imran))
+print(likes_apple(Person("Sisay", 30, "macOS")))
+#print(eliza.address)
 
 # TASK 6.1:
 # Run mypy and fix any errors.
@@ -25,3 +31,17 @@ print(eliza.address)
 # TASK 6.3:
 # Compare objects and classes
 # What are some advantages and disadvantages of each?
+# Answers:
+# Compare:
+# An Object is an open bag: it can hold any keys.
+# A class is a template: every instance has the same properties (name, age, os).
+#
+# Dictionary (object):
+#   Advantages: quick to write, very flexible, you can add any key any time.
+#   Disadvantages: mypy can't check the keys, so a missing key (like "address")
+#   only crashes when the code runs (KeyError).
+#
+# Class:
+#   Advantages: mypy knows what every instance has, so it catches mistakes
+#   (like .address) before running. You can add methods to it.
+#   Disadvantages: more code to write first (class, __init__), and less flexible.

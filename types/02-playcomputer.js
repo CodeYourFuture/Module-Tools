@@ -9,6 +9,9 @@ const rl = readline.createInterface({
 rl.question("What URL should we fetch?\n> ", async (url) => {
 	const response = await fetch(url);
 	if (!response.ok) {
+// BUG: response.body is a stream, not a string, so toLowerCase() crashes (TypeError).
+// It only happens when the request fails, so normal testing can miss it.
+// Fix: const text = await response.text(); then use text.toLowerCase() and ${text}.
 		if (response.body.toLowerCase().includes("permission")) {
 			console.error("You didn't have permission to get that URL");
 		} else {
