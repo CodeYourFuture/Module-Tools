@@ -7,9 +7,16 @@ parser.add_argument("-b", action="store_true", help="Number non-blank output lin
 parser.add_argument("paths", nargs="+", help="The files to print")
 args = parser.parse_args()
 
+exit_code = 0
+
 for path in args.paths:
-    with open(path, "rb") as f:
-        data = f.read()
+    try:
+        with open(path, "rb") as f:
+            data = f.read()
+    except OSError as error:
+        print(f"cat: {path}: {error.strerror}", file=sys.stderr)
+        exit_code = 1
+        continue
 
     if args.n or args.b:
         lines = data.split(b"\n")
@@ -29,3 +36,6 @@ for path in args.paths:
         sys.stdout.buffer.write(result)
     else:
         sys.stdout.buffer.write(data)
+    sys.stdout.buffer.flush()
+
+sys.exit(exit_code)
