@@ -42,20 +42,18 @@ total_byte_count = 0
 
 rows = []
 
-def get_counts(path):
-    with open(path, "r") as file:
-        content = file.readlines()
+def get_counts(content, path):
+    lines_count = content.count("\n")
 
-        lines_count = len(content)
+    words = content.split()
+    word_count = len(words)
 
-        joined_content = "".join(content)
+    if path is not None:
+        byte_count = os.path.getsize(path)
+    else:
+        byte_count = len(content.encode())
 
-        words = joined_content.split()
-        word_count = len(words)
-
-        byte_count = len(joined_content.encode())
-
-        return lines_count, word_count, byte_count
+    return lines_count, word_count, byte_count
 
 
 def select_count(lines_count, word_count, byte_count):
@@ -78,8 +76,16 @@ def select_count(lines_count, word_count, byte_count):
     return selected_counts
 
 
-for path in args.paths:
-    lines_count, word_count, byte_count = get_counts(path)
+paths = args.paths or [None]
+
+for path in paths:
+    if path is None:
+        contenf = sys.stdin.read()
+    else:
+        with open(path, "r", newline="") as file:
+            content = file.read()
+
+    lines_count, word_count, byte_count = get_counts(content, path)
 
     total_line_count += lines_count
     total_word_count += word_count
@@ -118,3 +124,7 @@ for counts, path in rows:
     output.append(" ".join(padded_counts) + " " + path)
 
 print("\n".join(output))
+
+
+    # with open(path, "r") as file:
+    #     content = file.read()
