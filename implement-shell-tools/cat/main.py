@@ -52,7 +52,7 @@ def main():
     line_index = 1
     for path in args.file_paths:
         try:
-            with open(path) as file:
+            with open(path, encoding="utf-8") as file:
                 if args.number or args.number_nonblank:
                     line_index = numbered_print(file.readlines(), args, line_index)
                 else:
