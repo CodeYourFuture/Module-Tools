@@ -23,7 +23,14 @@ function formatLine(counts, name) {
 const total = { lines: 0, words: 0, bytes: 0 };
 
 for (const file of files) {
-  const data = await fs.readFile(file);
+  let data;
+  try {
+    data = await fs.readFile(file);
+  } catch (error) {
+    process.stderr.write(`wc: ${file}: open: No such file or directory\n`);
+    process.exitCode = 1;
+    continue;
+  }
   const text = data.toString("utf-8");
   const counts = {
     lines: text.split("\n").length - 1,

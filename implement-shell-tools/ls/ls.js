@@ -24,15 +24,25 @@ function printNames(list) {
   }
 }
 
+const missing = [];
 const files = [];
 const folders = [];
 for (const path of paths) {
-  const info = await fs.stat(path);
-  if (info.isDirectory()) {
-    folders.push(path);
-  } else {
-    files.push(path);
+  try {
+    const info = await fs.stat(path);
+    if (info.isDirectory()) {
+      folders.push(path);
+    } else {
+      files.push(path);
+    }
+  } catch (error) {
+    missing.push(path);
   }
+}
+
+for (const path of sortNames(missing)) {
+  process.stderr.write(`ls: ${path}: No such file or directory\n`);
+  process.exitCode = 1;
 }
 
 if (files.length > 0) {
