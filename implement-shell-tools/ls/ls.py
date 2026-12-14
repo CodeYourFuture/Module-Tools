@@ -12,24 +12,27 @@ PADDING_AMOUNT = 6
 SPACE = " "
 
 
+def sort_key(name: str):
+    return (name.lstrip(".").lower(), name)
+
+
 def print_dir(dir: Iterator[os.DirEntry], args):
     end = NEWLINE if args.one_column else SPACE
 
+    entries = []
     if args.all:
-        print("./", "../", sep=end, end=end)
+        entries += [(".", True), ("..", True)]
 
     for dir_entry in dir:
-        output = dir_entry.name
+        if args.all or dir_entry.name[0] != ".":
+            entries.append((dir_entry.name, dir_entry.is_dir()))
 
-        if dir_entry.is_dir() and args.append_slash:
-            output += "/"
+    entries.sort(key=lambda e: sort_key(e[0]))
 
-        if args.all or not args.all and dir_entry.name[0] != ".":
-            print(output, end=end)
-
-    # needed because there's no newline by default
-    if not args.one_column:
-        print()
+    names = [
+        name + "/" if is_dir and args.append_slash else name for name, is_dir in entries
+    ]
+    print(end.join(names))
 
 
 def main():
