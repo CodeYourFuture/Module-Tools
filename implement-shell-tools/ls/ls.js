@@ -10,46 +10,78 @@ program
 
 program.parse();
 
-let path = program.args[0];
-
-if (path === undefined) {
-  path = ".";
+let paths = program.args;
+if (paths.length === 0) {
+  paths = ["."];
 }
 
 const options = program.opts();
 
-// If the path is a file (not a folder), just print it and stop
-const pathInfo = await fs.stat(path);
-
-if (pathInfo.isFile()) {
-  console.log(path);
-  process.exit();
-}
-
-const fileFolderNames = await fs.readdir(path, "utf-8");
-
-// Sort like the real ls: ignore the dot at the start
-fileFolderNames.sort((a, b) => {
-  if (a.startsWith(".")) a = a.slice(1);
-  if (b.startsWith(".")) b = b.slice(1);
-  return a.localeCompare(b);
-});
-
-let visibleNames;
-
-if (options.all) {
-  fileFolderNames.unshift(".", "..");
-  visibleNames = fileFolderNames; // -a → all names, no filter needed
-} else {
-  visibleNames = fileFolderNames.filter((name) => {
-    return !name.startsWith("."); //  keep only names without "."
+const files = [];
+const folders = [];
+function sortNames(names) {
+  names.sort((a, b) => {
+    if (a.startsWith(".")) a = a.slice(1);
+    if (b.startsWith(".")) b = b.slice(1);
+    return a.localeCompare(b);
   });
 }
-// Print: one per line with -1, otherwise side by side
-if (options["1"]) {
-  visibleNames.forEach((name) => {
-    console.log(name);
-  });
-} else {
-  console.log(visibleNames.join("  "));
+sortNames(paths);
+
+for (const path of paths) {
+  const pathInfo = await fs.stat(path);
+  if (pathInfo.isFile()) {
+    files.push(path);
+  } else {
+    folders.push(path);
+  }
+}
+
+// 1. Print the files (only if there are files)
+if (files.length > 0) {
+  if (options["1"]) {
+    files.forEach((file) => {
+      console.log(file);
+    });
+  } else {
+    console.log(files.join("  "));
+  }
+}
+
+// Empty line between files and folders (only if we have both)
+if (files.length > 0 && folders.length > 0) {
+  console.log();
+}
+
+// 2. Print each folder
+for (const folder of folders) {
+  // Title only when the user typed more than one path
+  if (paths.length > 1) {
+    console.log(folder + ":");
+  }
+
+  const folderContents = await fs.readdir(folder, "utf-8");
+
+  // Sort like the real ls: ignore the dot at the start
+  sortNames(folderContents);
+
+  let visibleNames;
+
+  if (options.all) {
+    folderContents.unshift(".", "..");
+    visibleNames = folderContents; // -a → all names
+  } else {
+    visibleNames = folderContents.filter((name) => {
+      return !name.startsWith("."); // keep only names without "."
+    });
+  }
+
+  // Print: one per line with -1, otherwise side by side
+  if (options["1"]) {
+    visibleNames.forEach((name) => {
+      console.log(name);
+    });
+  } else {
+    console.log(visibleNames.join("  "));
+  }
 }
