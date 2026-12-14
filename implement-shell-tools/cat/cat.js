@@ -35,6 +35,21 @@ function parseArgs() {
   return { number, numberNonblank, filePaths };
 }
 
+function numberedPrint(lines, options, lineIndex) {
+  lines.forEach((line) => {
+    let output = "";
+
+    if (options.number || (options.numberNonblank && line !== "")) {
+      output += lineIndex + " ";
+      lineIndex += 1;
+    }
+
+    output += line;
+
+    console.log(output);
+  });
+}
+
 function main() {
   const options = parseArgs();
 
@@ -51,24 +66,8 @@ function main() {
       }
       data = data.trimEnd();
 
-      if (options.number || options.numberNonblank) {
-        lines = data.split(NEWLINE);
-
-        lines.forEach((line) => {
-          if (options.number || line.length > 0) {
-            // add padding at the left of the lineIndex
-            // then one TAB and the line itself
-            console.log(
-              lineIndex.toString().padStart(PADDING_AMOUNT, SPACE) + TAB + line,
-            );
-            lineIndex += 1;
-          } else {
-            console.log("");
-          }
-        });
-      } else {
-        console.log(data);
-      }
+      lines = data.split(NEWLINE);
+      numberedPrint(lines, options, lineIndex);
     });
   });
 }
