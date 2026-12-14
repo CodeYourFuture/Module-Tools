@@ -124,7 +124,3 @@ for counts, path in rows:
     output.append(" ".join(padded_counts) + " " + path)
 
 print("\n".join(output))
-
-
-    # with open(path, "r") as file:
-    #     content = file.read()
