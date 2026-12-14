@@ -57,20 +57,6 @@ def main():
         "-c", "--bytes", action="store_true", help="print the byte count"
     )
 
-    # parser.add_argument(
-    #     "-l",
-    #     action="store_true",
-    #     help="only use one column when printing folder contents",
-    #     dest="one_column",
-    # )
-    # parser.add_argument(
-    #     "-p",
-    #     action="store_true",
-    #     help="Append / indicator to directories.",
-    #     dest="append_slash",
-    #     default=True,
-    # )
-
     args = parser.parse_args()
 
     file_info = []
