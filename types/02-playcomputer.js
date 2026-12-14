@@ -11,6 +11,7 @@ rl.question("What URL should we fetch?\n> ", async (url) => {
 	// If the user enters an invalid URL, for example one without https:, fetch() throws an error that is not handled.
 	const response = await fetch(url);
 	if (!response.ok) {
+		// response is not a string, so the method .toLowerCase() cannot be used.
 		if (response.body.toLowerCase().includes("permission")) {
 			console.error("You didn't have permission to get that URL");
 		} else {

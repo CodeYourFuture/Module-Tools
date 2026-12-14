@@ -14,9 +14,9 @@ def second(value):
 
 print(half(22))
 # Prediction: it will return 11
-# What actually happens and why: The value returned is 11.0, so a float number instead of an integer. To return an integer, Python uses //
+# What actually happens and why: The / operator in Python always returns a float. We can use floor division (//) to return an integer in this case
 
-# print(half("22"))
+print(half("22"))
 # Prediction: it will return "2"
 # What actually happens and why: We get a type error (TypeError: unsupported operand type(s) for /: 'str' and 'int') because we are trying to divide a string by an integer
 
@@ -28,13 +28,13 @@ print(double("22"))
 # Prediction: it will return "2222"
 # What actually happens and why: It returned 2222 as expected, because multiplying a string in python repeats that string a number of times equal to the integer value 
 
-# print(second(22))
+print(second(22))
 # Prediction: it will give an error
-# What actually happens and why: it gave a type error (TypeError: 'int' object is not subscriptable) as expected, as integers are not iterable.
+# What actually happens and why: TypeError. Python cannot access elements of a number with square brackets
 
-# print(second(0x16))
+print(second(0x16))
 # Prediction: it will give an error
-# What actually happens and why: same error as above, integers are not iterable objects
+# What actually happens and why: Same as above. Hexadecimal numbers are treated as integers and Python cannot access them with square brackets
 
 print(second("22"))
 # Prediction: it will return the second string character "2"
