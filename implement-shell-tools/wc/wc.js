@@ -28,7 +28,9 @@ let totalBytes = 0;
 const allFilesData = [];
 
 for (const filePath of filePaths) {
-  const content = await fs.readFile(filePath, "utf-8");
+  // Read the raw bytes, then turn them into text for counting lines and words.
+  const buffer = await fs.readFile(filePath);
+  const content = buffer.toString();
 
   // Count the newlines (split gives one extra piece, so take 1 away).
   const lines = content.split("\n").length - 1;
@@ -38,8 +40,8 @@ for (const filePath of filePaths) {
   const words = content.split(/\s+/).filter((word) => word !== "").length;
   totalWords += words;
 
-  // Count bytes, not characters (some characters use more than one byte).
-  const bytes = Buffer.byteLength(content);
+  // Count the bytes directly from the buffer, not from the text.
+  const bytes = buffer.length;
   totalBytes += bytes;
 
   allFilesData.push({
