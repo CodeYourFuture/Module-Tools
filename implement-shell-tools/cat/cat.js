@@ -31,7 +31,12 @@ let lineNumber = 1;
 for (const filePath of filePaths) {
   const content = await fs.readFile(filePath, "utf-8");
   const linesForOneFile = content.split("\n");
-  linesForOneFile.pop(); // remove the last "" from the array.
+
+  // If the file ends with a newline, split gives an extra "" at the end: remove it.
+  if (linesForOneFile.at(-1) === "") {
+    linesForOneFile.pop();
+  }
+
   linesForOneFile.forEach((line) => {
     if (options.numberNonblank && line === "") {
       // -b and empty line: print a newline with no number in front.
