@@ -80,7 +80,7 @@ paths = args.paths or [None]
 
 for path in paths:
     if path is None:
-        contenf = sys.stdin.read()
+        content = sys.stdin.read()
     else:
         with open(path, "r", newline="") as file:
             content = file.read()
