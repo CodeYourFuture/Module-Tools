@@ -1,10 +1,6 @@
 #!/bin/nodejs
 
 const fs = require("fs");
-const SPACE = " ";
-const TAB = "  ";
-const NEWLINE = "\n";
-const PADDING_AMOUNT = 6;
 
 // this function is meant to separate usable arguments
 // and the input(filePath) for the program
@@ -46,59 +42,60 @@ function main() {
     return 1;
   }
 
+  const files = [];
+  let hadError = false;
+
   options.filePaths.forEach((filePath) => {
-    // Print newline, word, and byte counts for each FILE
-    let lines = 0;
-    let words = 0;
-    let bytes = 0;
+    try {
+      if (fs.statSync(filePath).isDirectory()) {
+        console.error(
+          "Unable to provide information, because directory path supplied at",
+          filePath,
+        );
+        hadError = true;
+        return;
+      }
 
-    const isDir = fs.statSync(filePath).isDirectory();
-
-    if (isDir) {
-      console.error(
-        "Unable to provide information, because directory path supplied at  \n ",
+      const data = fs.readFileSync(filePath);
+      files.push({
         filePath,
-      );
-      return 1;
-    }
-
-    fs.readFile(filePath, "utf8", function (err, data) {
-      if (err) {
-        return console.error("Error opening file:", err);
-      }
-      data = data.trimEnd();
-
-      // count lines
-      const line_split = data.split(NEWLINE);
-      line_split.forEach((line) => {
-        lines += 1;
+        lines: data.toString().split("\n").length - 1,
+        words: data.toString("utf8").split(/\s+/).filter(Boolean).length,
+        bytes: data.length,
       });
-
-      // count words
-      const word_split = data.split(/\s+/).filter(Boolean);
-      words = word_split.length;
-
-      // count bytes
-      // +1 because newline doesnt count so we have to shift it
-      bytes = new Blob([data]).size + 1;
-
-      let toPrint = "";
-
-      if (options.countLines) {
-        toPrint += " " + lines;
-      }
-      if (options.countWords) {
-        toPrint += " " + words;
-      }
-      if (options.countBytes) {
-        toPrint += " " + bytes;
-      }
-
-      toPrint += " " + filePath;
-
-      console.log(toPrint);
-    });
+    } catch (err) {
+      console.error("Error opening file:", err.message);
+      hadError = true;
+    }
   });
+
+  const columns = [];
+  if (options.countLines) columns.push("lines");
+  if (options.countWords) columns.push("words");
+  if (options.countBytes) columns.push("bytes");
+
+  const rows = [...files];
+  if (options.filePaths.length > 1 && files.length > 0) {
+    rows.push({
+      filePath: "total",
+      lines: files.reduce((sum, file) => sum + file.lines, 0),
+      words: files.reduce((sum, file) => sum + file.words, 0),
+      bytes: files.reduce((sum, file) => sum + file.bytes, 0),
+    });
+  }
+
+  const widths = columns.map((column) =>
+    Math.max(...rows.map((row) => String(row[column]).length)),
+  );
+
+  rows.forEach((row) => {
+    const counts = columns
+      .map((column, index) => String(row[column]).padStart(widths[index] + 1))
+      .join("");
+    console.log(`${counts} ${row.filePath}`);
+  });
+
+  return hadError ? 1 : 0;
 }
 
-return main();
+process.exitCode = main();
