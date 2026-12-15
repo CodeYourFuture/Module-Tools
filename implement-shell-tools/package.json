@@ -1,1 +1,6 @@
-{"type":"module","dependencies":{"commander":"^15.1.0"}}
+{
+  "type": "module",
+  "dependencies": {
+    "commander": "^15.1.0"
+  }
+}
