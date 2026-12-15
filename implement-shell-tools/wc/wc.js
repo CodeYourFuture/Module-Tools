@@ -26,10 +26,15 @@ let totalBytes = 0;
 
 // Counts for each file, printed later once we know the column width.
 const allFilesData = [];
-
+let buffer;
 for (const filePath of filePaths) {
   // Read the raw bytes, then turn them into text for counting lines and words.
-  const buffer = await fs.readFile(filePath);
+  try {
+    buffer = await fs.readFile(filePath);
+  } catch {
+    console.error(`wc: ${filePath}: No such file or directory`);
+    continue;
+  }
   const content = buffer.toString();
 
   // Count the newlines (split gives one extra piece, so take 1 away).
