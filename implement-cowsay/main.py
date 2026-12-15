@@ -20,6 +20,4 @@ parser.add_argument(
 
 args = parser.parse_args()
 
-
-
 print(cowsay.get_output_string(args.animal, " ".join(args.message)))
