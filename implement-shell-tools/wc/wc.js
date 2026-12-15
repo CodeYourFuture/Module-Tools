@@ -33,6 +33,7 @@ for (const filePath of filePaths) {
     buffer = await fs.readFile(filePath);
   } catch {
     console.error(`wc: ${filePath}: No such file or directory`);
+    process.exitCode = 1;
     continue;
   }
   const content = buffer.toString();
@@ -97,8 +98,8 @@ allFilesData.forEach((fileData) => {
   console.log(formatRow(fileData));
 });
 
-// More than one file: print the total line.
-if (allFilesData.length !== 1) {
+// More than one file typed: print the total line (even if some were missing).
+if (filePaths.length > 1) {
   console.log(
     formatRow({
       lines: totalLines,
