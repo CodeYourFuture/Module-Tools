@@ -1,49 +1,27 @@
 #!/bin/nodejs
 
 const fs = require("fs");
-const SPACE = " ";
+const { Command } = require("commander");
 const TAB = "\t";
 const NEWLINE = "\n";
-const PADDING_AMOUNT = 6;
-
-// this function is meant to separate usable arguments
-// and the input(filePath) for the program
-function parseArgs() {
-  const params = process.argv;
-
-  // only one filder or file per line
-  let onePerLine = false;
-  let all = false;
-  let recursive = false;
-  let filePaths = [];
-
-  for (let i = 2; i < params.length; i++) {
-    if (params[i] === "-1") {
-      onePerLine = true;
-    } else if (params[i] === "-a" || params[i] === "--all") {
-      all = true;
-    } else if (params[i] === "-R" || params[i] === "--recursive") {
-      recursive = true;
-    } else {
-      filePaths.push(params[i]);
-    }
-  }
-
-  return { onePerLine, all, filePaths, recursive };
-}
 
 function main() {
-  const options = parseArgs();
+  const program = new Command();
+  program
+    .option("-1", "list one entry per line")
+    .option("-a, --all", "include entries starting with .")
+    .option("-R, --recursive", "list subdirectories recursively")
+    .argument("[paths...]");
+  program.parse(process.argv);
 
-  if (options.filePaths.length === 0) {
-    options.filePaths[0] = ".";
-  }
+  const options = program.opts();
+  const filePaths = program.args.length === 0 ? ["."] : program.args;
 
-  options.filePaths.forEach((filePath) => {
+  filePaths.forEach((filePath) => {
     // print current dir for each dir to
     // not cause confusion
 
-    if (options.filePaths.length > 1 || options.recursive) {
+    if (filePaths.length > 1 || options.recursive) {
       console.log(filePath + ":");
     }
 
@@ -62,7 +40,7 @@ function main() {
         let addSlash = i.isFile() ? "" : "/";
 
         let suffix =
-          options.onePerLine || (options.recursive && i.isDirectory())
+          options["1"] || (options.recursive && i.isDirectory())
             ? NEWLINE
             : TAB;
 
@@ -75,7 +53,7 @@ function main() {
         }
 
         const firstChar = i.name.charAt(0);
-        if (options.all || (!options.all && firstChar !== ".")) {
+        if (options.all || firstChar !== ".") {
           toPrint += prefix + i.name + addSlash + suffix;
         }
       });
