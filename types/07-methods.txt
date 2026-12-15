@@ -1,5 +1,6 @@
 TASK 7:
 Answer the following questions:
 What is the difference between a method and a function?
+A function is a reusable block of code that performs a task. A method is a function that belongs to a class or an object.
 Can you give some advantages of methods over functions?
-
+Methods keep an object’s data and the code that works with it together. A method can access the object’s data directly, which can make the code easier to organise and understand.

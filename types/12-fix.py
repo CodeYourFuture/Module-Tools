@@ -5,20 +5,26 @@ class Animal:
     name: str
     size: str
 
+    def __str__(self) -> str:
+        return f"{self.name} ({self.size} size)"
+
 @dataclass(frozen=True)
 class Person:
     name: str
     age: int
+
+    def __str__(self) -> str:
+        return f"{self.name} ({self.age} years old)"
 
 @dataclass(frozen=True)
 class Tree[T]:
     parent: T
     children: list[T]
 
-    def print_tree(self):
+    def print_tree(self) -> None:
         print(self.parent)
         for child in self.children:
-            print(child)
+            print(f"- {child}")
 
 fatma = Person(name="Fatma", age=4)
 aisha = Person(name="Aisha", age=6)
@@ -50,9 +56,26 @@ species_tree.print_tree()
 # - Cat (Small size)
 # - Dog (Medium size)
 # ```
+# I tried adding cats to Tree[Person] and fatma to Tree[Animal].
+# Mypy gave me an error for both because the items were the wrong type.
+# Python uses __str__ to get the text to display for each person or animal.
 
 # STRETCH TASK 12.2
 #
 # Think of another type of data that can be organised into a tree.
 #
 # Add a new class for this, instantiate some variables, and have the existing `Tree` class print it out.
+
+@dataclass(frozen=True)
+class Folder:
+    name: str
+
+    def __str__(self) -> str:
+        return self.name
+
+projects = Folder("Projects")
+python_folder = Folder("Python")
+javascript_folder = Folder("JavaScript")
+folder_tree = Tree[Folder](parent=projects, children=[python_folder, javascript_folder])
+
+folder_tree.print_tree()

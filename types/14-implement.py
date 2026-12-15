@@ -1,10 +1,17 @@
 from dataclasses import dataclass
+from enum import Enum
+
+class OperatingSystem(Enum):
+    UBUNTU = "ubuntu"
+    ARCH = "arch"
+    MACOS = "macos"
+
 
 @dataclass(frozen=True)
 class Person:
     name: str
     age: int
-    preferred_operating_system: str
+    preferred_operating_system: OperatingSystem
 
 
 @dataclass(frozen=True)
@@ -13,7 +20,7 @@ class Laptop:
     manufacturer: str
     model: str
     screen_size_in_inches: float
-    operating_system: str
+    operating_system: OperatingSystem
 
 
 def find_possible_laptops(laptops: list[Laptop], person: Person) -> list[Laptop]:
@@ -25,16 +32,42 @@ def find_possible_laptops(laptops: list[Laptop], person: Person) -> list[Laptop]
 
 
 people = [
-    Person(name="Imran", age=22, preferred_operating_system="ubuntu"),
-    Person(name="Eliza", age=34, preferred_operating_system="arch"),
+    Person(name="Imran", age=22, preferred_operating_system=OperatingSystem.UBUNTU),
+    Person(name="Eliza", age=34, preferred_operating_system=OperatingSystem.ARCH),
 ]
 
 laptops = [
-    Laptop(id=1, manufacturer="Dell", model="XPS", screen_size_in_inches=13, operating_system="arch"),
-    Laptop(id=2, manufacturer="Dell", model="XPS", screen_size_in_inches=15, operating_system="ubuntu"),
-    Laptop(id=3, manufacturer="Dell", model="XPS", screen_size_in_inches=15, operating_system="ubuntu"),
-    Laptop(id=4, manufacturer="Apple", model="macBook", screen_size_in_inches=13, operating_system="macos"),
+    Laptop(id=1, manufacturer="Dell", model="XPS", screen_size_in_inches=13, operating_system=OperatingSystem.ARCH),
+    Laptop(id=2, manufacturer="Dell", model="XPS", screen_size_in_inches=15, operating_system=OperatingSystem.UBUNTU),
+    Laptop(id=3, manufacturer="Dell", model="XPS", screen_size_in_inches=15, operating_system=OperatingSystem.UBUNTU),
+    Laptop(id=4, manufacturer="Apple", model="macBook", screen_size_in_inches=13, operating_system=OperatingSystem.MACOS),
 ]
+
+while True:
+    name = input("Name: ").strip()
+    if name:
+        break
+    print("Please enter a name.")
+
+while True:
+    try:
+        age = int(input("Age: "))
+        if age >= 0:
+            break
+    except ValueError:
+        pass
+    print("Please enter a whole number of 0 or more.")
+
+os_choices = ", ".join(system.value for system in OperatingSystem)
+while True:
+    os_input = input(f"Preferred operating system ({os_choices}): ").strip().lower()
+    try:
+        preferred_os = OperatingSystem(os_input)
+        break
+    except ValueError:
+        print(f"Please choose one of these operating systems: {os_choices}.")
+
+people.append(Person(name=name, age=age, preferred_operating_system=preferred_os))
 
 for person in people:
     possible_laptops = find_possible_laptops(laptops, person)
