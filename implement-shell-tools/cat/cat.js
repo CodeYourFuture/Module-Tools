@@ -1,6 +1,7 @@
 #!/bin/nodejs
 
 const fs = require("fs");
+const { Command } = require("commander");
 const TAB = "\t";
 const NEWLINE = "\n";
 const PADDING_AMOUNT = 6;
@@ -8,31 +9,20 @@ const SPACE = " ";
 
 // this function is meant to separate usable arguments
 // and the input(filePath) for the program
-function parseArgs() {
-  const params = process.argv;
+function parseArgs(argv = process.argv) {
+  const program = new Command();
+  program
+    .option("-n, --number", "number all output lines")
+    .option("-b, --number-nonblank", "number nonblank output lines")
+    .argument("[filePaths...]")
+    .parse(argv);
 
-  // adds numbers to output
-  let number = false;
-  // adds numbers skipping blank lines
-  // overrides "number"
-  let numberNonblank = false;
-  let filePaths = [];
-
-  for (let i = 2; i < params.length; i++) {
-    if (params[i] === "-n" || params[i] === "--number") {
-      // check if numberNonblank is already set
-      if (numberNonblank === false) {
-        number = true;
-      }
-    } else if (params[i] === "-b" || params[i] === "--number-nonblank") {
-      numberNonblank = true;
-      number = false;
-    } else {
-      filePaths.push(params[i]);
-    }
-  }
-
-  return { number, numberNonblank, filePaths };
+  const { number = false, numberNonblank = false } = program.opts();
+  return {
+    number: number && !numberNonblank,
+    numberNonblank,
+    filePaths: program.args,
+  };
 }
 
 function numberedPrint(lines, options, lineIndex) {
@@ -72,4 +62,6 @@ function main() {
   });
 }
 
-return main();
+if (require.main === module) {
+  main();
+}

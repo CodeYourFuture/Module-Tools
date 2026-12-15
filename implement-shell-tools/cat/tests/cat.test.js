@@ -16,10 +16,7 @@ function loadParseArgs() {
     filename: "cat.js",
   });
 
-  return (argv) => {
-    context.process.argv = argv;
-    return context.module.exports.parseArgs();
-  };
+  return (argv) => context.module.exports.parseArgs(argv);
 }
 
 describe("parseArgs", () => {
@@ -72,6 +69,16 @@ describe("parseArgs", () => {
   test("number-nonblank overrides number", () => {
     expect(
       parseArgs(["node", "cat.js", "-n", "-b", "sample-files/3.txt"]),
+    ).toEqual({
+      number: false,
+      numberNonblank: true,
+      filePaths: ["sample-files/3.txt"],
+    });
+  });
+
+  test("number-nonblank overrides number regardless of order", () => {
+    expect(
+      parseArgs(["node", "cat.js", "-b", "-n", "sample-files/3.txt"]),
     ).toEqual({
       number: false,
       numberNonblank: true,
