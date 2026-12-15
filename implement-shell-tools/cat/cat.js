@@ -27,9 +27,18 @@ const filePaths = program.args;
 const options = program.opts();
 
 let lineNumber = 1;
+let content;
 
 for (const filePath of filePaths) {
-  const content = await fs.readFile(filePath, "utf-8");
+  // Try to read the file. If it doesn't exist, print an error like the real cat, and go to the next file.
+  try {
+    content = await fs.readFile(filePath, "utf-8");
+  } catch {
+    console.error(`cat: ${filePath}: No such file or directory`);
+    process.exitCode = 1;
+    continue;
+  }
+
   const linesForOneFile = content.split("\n");
 
   // If the file ends with a newline, split gives an extra "" at the end: remove it.
