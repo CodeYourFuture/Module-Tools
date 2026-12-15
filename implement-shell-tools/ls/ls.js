@@ -28,8 +28,16 @@ function sortNames(names) {
 }
 sortNames(paths);
 
+let pathInfo;
 for (const path of paths) {
-  const pathInfo = await fs.stat(path);
+  try {
+    pathInfo = await fs.stat(path);
+  } catch {
+    console.error(`ls: cannot access '${path}': No such file or directory`);
+    process.exitCode = 1;
+    continue;
+  }
+
   if (pathInfo.isFile()) {
     files.push(path);
   } else {
