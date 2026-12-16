@@ -14,7 +14,7 @@ def second(value):
 
 print(half(22))
 # Prediction:it will print 11
-# What actually happens and why:/ returns a float and it prints 11
+# What actually happens and why:/ returns a float and it prints 11.0
 
 print(half("22"))
 # Prediction:will give an error
