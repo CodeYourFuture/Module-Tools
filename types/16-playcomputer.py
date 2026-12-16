@@ -28,15 +28,37 @@ class Child(Parent):
 # If any lines cause errors, comment out the line and explain why the error happens
 
 person1 = Child("Elizaveta", "Alekseeva")
+# Creates a Child with an empty list of previous last names.
+
 print(person1.get_name())
+# Prints Elizaveta Alekseeva. Child gets this method from Parent.
+
 print(person1.get_full_name())
+# Prints Elizaveta Alekseeva because there are no previous last names yet.
+
 person1.change_last_name("Tyurina")
+# Saves Alekseeva in the list and changes the last name to Tyurina.
+
 print(person1.get_name())
+# Prints Elizaveta Tyurina using the current last name.
+
 print(person1.get_full_name())
+# Prints Elizaveta Tyurina (née Alekseeva) using the saved last name.
 
 person2 = Parent("Elizaveta", "Alekseeva")
+# Creates a new Parent with its own name.
+
 print(person2.get_name())
-print(person2.get_full_name())
-person2.change_last_name("Tyurina")
+# Prints Elizaveta Alekseeva.
+
+# print(person2.get_full_name())
+# Gives an AttributeError because get_full_name only exists in Child.
+
+# person2.change_last_name("Tyurina")
+# Gives an AttributeError because change_last_name only exists in Child.
+
 print(person2.get_name())
-print(person2.get_full_name())
+# Still prints Elizaveta Alekseeva because the last name hasn't changed.
+
+# print(person2.get_full_name())
+# Gives the same AttributeError because Parent has no get_full_name method.

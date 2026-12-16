@@ -33,3 +33,7 @@ print_family_tree(family)
 # There is a bug in this code. Can you spot it?
 # Run your code through mypy. Does mypy spot it?
 # Offer an explanation for what is happening.
+# Gromit is an Animal and doesn't have an age.
+# Mypy didn't find the bug because the code only says members is a list.
+# It doesn't say the list should only contain Person objects.
+# When Python gets to Gromit, it tries to read his age and gives an AttributeError.
