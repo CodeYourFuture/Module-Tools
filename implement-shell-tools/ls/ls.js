@@ -1,13 +1,13 @@
-const fs = require('node:fs');
+const fs = require("node:fs");
 
 const args = process.argv.slice(2);
-const showHidden = args.includes('-a');
-const onePerLine = args.includes('-1') || !process.stdout.isTTY;
-const operands = args.filter(arg => arg !== '-a' && arg !== '-1');
-if (operands.length === 0) operands.push('.');
+const showHidden = args.includes("-a");
+const onePerLine = args.includes("-1") || !process.stdout.isTTY;
+const operands = args.filter((arg) => arg !== "-a" && arg !== "-1");
+if (operands.length === 0) operands.push(".");
 
 function formatEntries(entries) {
-  if (onePerLine || entries.length < 2) return entries.join('\n');
+  if (onePerLine || entries.length < 2) return entries.join("\n");
 
   const width = process.stdout.columns || 80;
   for (let columns = entries.length; columns > 1; columns--) {
@@ -16,18 +16,28 @@ function formatEntries(entries) {
     for (let start = 0; start < entries.length; start += rows) {
       groups.push(entries.slice(start, start + rows));
     }
-    const widths = groups.map(group => Math.max(...group.map(name => name.length)));
-    if (widths.reduce((total, size) => total + size, 0) + 2 * (groups.length - 1) > width) {
+    const widths = groups.map((group) =>
+      Math.max(...group.map((name) => name.length)),
+    );
+    if (
+      widths.reduce((total, size) => total + size, 0) +
+        2 * (groups.length - 1) >
+      width
+    ) {
       continue;
     }
     return Array.from({ length: rows }, (_, row) => {
-      const cells = groups.map(group => group[row]).filter(name => name !== undefined);
-      return cells.map((name, column) =>
-        column === cells.length - 1 ? name : name.padEnd(widths[column] + 2)
-      ).join('');
-    }).join('\n');
+      const cells = groups
+        .map((group) => group[row])
+        .filter((name) => name !== undefined);
+      return cells
+        .map((name, column) =>
+          column === cells.length - 1 ? name : name.padEnd(widths[column] + 2),
+        )
+        .join("");
+    }).join("\n");
   }
-  return entries.join('\n');
+  return entries.join("\n");
 }
 
 const files = [];
@@ -49,8 +59,8 @@ for (const directory of directories) {
   try {
     const names = fs.readdirSync(directory);
     const entries = showHidden
-      ? ['.', '..', ...names]
-      : names.filter(name => !name.startsWith('.'));
+      ? [".", "..", ...names]
+      : names.filter((name) => !name.startsWith("."));
     const listing = formatEntries(entries.sort());
 
     // Label directories when the listing combines more than one path.
@@ -65,4 +75,4 @@ for (const directory of directories) {
   }
 }
 
-if (sections.length > 0) process.stdout.write(sections.join('\n\n') + '\n');
+if (sections.length > 0) process.stdout.write(sections.join("\n\n") + "\n");
