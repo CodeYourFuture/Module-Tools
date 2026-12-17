@@ -20,12 +20,25 @@ async function writeChunk(data) {
   }
 }
 
+function reportReadError(file, err) {
+  const message = err.message
+    .replace(/^[A-Z]+: /, "")
+    .replace(/, open '(.+)'$/, "");
+  console.error(
+    `cat: ${err.path ?? file}: ${message.charAt(0).toUpperCase()}${message.slice(1)}`,
+  );
+  process.exitCode = 1;
+}
+
 async function main() {
   if (!n && !b) {
     for (const file of files) {
-      const stream = createReadStream(file);
-      for await (const chunk of stream) {
-        await writeChunk(chunk);
+      try {
+        for await (const chunk of createReadStream(file)) {
+          await writeChunk(chunk);
+        }
+      } catch (err) {
+        reportReadError(file, err);
       }
     }
     return;
@@ -35,40 +48,39 @@ async function main() {
   let atLineStart = true;
 
   for (const file of files) {
-    const stream = createReadStream(file, { encoding: "utf8" });
+    try {
+      for await (const chunk of createReadStream(file, { encoding: "utf8" })) {
+        let output = "";
+        let start = 0;
 
-    for await (const chunk of stream) {
-      let output = "";
-      let start = 0;
-
-      while (start < chunk.length) {
-        if (atLineStart) {
-          const shouldNumber = b ? chunk[start] !== "\n" : n;
-          if (shouldNumber) {
-            output += `${lineNumber++}\t`;
+        while (start < chunk.length) {
+          if (atLineStart) {
+            const shouldNumber = b ? chunk[start] !== "\n" : n;
+            if (shouldNumber) {
+              output += `${lineNumber++}\t`;
+            }
+            atLineStart = false;
           }
-          atLineStart = false;
+
+          const newlineIndex = chunk.indexOf("\n", start);
+          if (newlineIndex === -1) {
+            output += chunk.slice(start);
+            break;
+          }
+
+          output += chunk.slice(start, newlineIndex + 1);
+          start = newlineIndex + 1;
+          atLineStart = true;
         }
 
-        const newlineIndex = chunk.indexOf("\n", start);
-        if (newlineIndex === -1) {
-          output += chunk.slice(start);
-          break;
+        if (output) {
+          await writeChunk(output);
         }
-
-        output += chunk.slice(start, newlineIndex + 1);
-        start = newlineIndex + 1;
-        atLineStart = true;
       }
-
-      if (output) {
-        await writeChunk(output);
-      }
+    } catch (err) {
+      reportReadError(file, err);
     }
   }
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+main();
