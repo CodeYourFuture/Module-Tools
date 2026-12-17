@@ -14,20 +14,23 @@
 
 class Person:
     def __init__(self, name: str, age: int):
-        self.name = name
+        self.__name = name
         self.__age = age
+
+    def get_name(self) -> str:
+       return self.__name
 
     def is_adult(self):
       return self.__age >= 18
 
 imran = Person("Imran", 22)
-print(imran.name)
-print(imran.age) # fails
-print(imran.__age) # fails
+print(imran.get_name())
+# print(imran.age) # fails
+# print(imran.__age) # fails
 print(imran.is_adult()) # works and prints True
 
 eliza = Person("Eliza", 12)
-print(eliza.name)
-print(eliza.age) # fails
-print(imran.__age) # fails
+print(eliza.get_name())
+# print(eliza.age) # fails
+# print(imran.__age) # fails
 print(eliza.is_adult()) # works and prints False

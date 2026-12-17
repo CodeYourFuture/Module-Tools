@@ -11,8 +11,10 @@ eliza = {
 }
 
 
-print(imran["name"])
-print(imran["address"])
+#print(imran["name"])
+#print(imran["address"])
+print(imran.get("name"))
+print(imran.get("address"))
 
 # TASK 5:
 # This code contains some untyped objects.
@@ -21,4 +23,4 @@ print(imran["address"])
 # Prediction:
 #
 # Can you explain what actualy happens?
-#
+# No errors from mypy. Used .get() instead so if the key doesn't exist it returns none instead of error.

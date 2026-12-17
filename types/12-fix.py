@@ -5,10 +5,16 @@ class Animal:
     name: str
     size: str
 
+    def __str__(self) -> str:
+        return f"{self.name} ({self.size} size)"
+
 @dataclass(frozen=True)
 class Person:
     name: str
     age: int
+
+    def __str__(self) -> str:
+        return f"{self.name} ({self.age} years old)"
 
 @dataclass(frozen=True)
 class Tree[T]:
@@ -18,7 +24,16 @@ class Tree[T]:
     def print_tree(self):
         print(self.parent)
         for child in self.children:
-            print(child)
+            print(f"- {child}")
+
+
+@dataclass(frozen=True)
+class Employee:
+    name: str
+    role: str
+
+    def __str__(self) -> str:
+        return f"{self.name} - {self.role}"
 
 fatma = Person(name="Fatma", age=4)
 aisha = Person(name="Aisha", age=6)
@@ -30,8 +45,14 @@ dogs = Animal(name="Dog", size="Medium")
 mammals = Animal(name="Mammals", size="Variable")
 species_tree = Tree[Animal](parent=mammals, children=[cats, dogs])
 
+dev1 = Employee(name="Charlie", role="Backend Engineer")
+dev2 = Employee(name="Jack", role="Frontend Engineer")
+lead = Employee(name="Tom", role="Engineering Manager")
+team_tree = Tree[Employee](parent=lead, children=[dev1, dev2])
+
 family_tree.print_tree()
 species_tree.print_tree()
+team_tree.print_tree()
 
 # TASK 12:
 # We are going to improve the printing in the above code.

@@ -4,7 +4,7 @@ from dataclasses import dataclass
 class Person:
     name: str
     age: int
-    preferred_operating_system: str
+    preferred_operating_system: list[str]
 
 
 @dataclass(frozen=True)
@@ -18,15 +18,16 @@ class Laptop:
 
 def find_possible_laptops(laptops: list[Laptop], person: Person) -> list[Laptop]:
     possible_laptops = []
+    preferred_lower = [os.lower() for os in person.preferred_operating_system]
     for laptop in laptops:
-        if laptop.operating_system == person.preferred_operating_system:
+        if laptop.operating_system.lower() in preferred_lower:
             possible_laptops.append(laptop)
     return possible_laptops
 
 
 people = [
-    Person(name="Imran", age=22, preferred_operating_system="Ubuntu"),
-    Person(name="Eliza", age=34, preferred_operating_system="Arch Linux"),
+    Person(name="Imran", age=22, preferred_operating_system=["Ubuntu"]),
+    Person(name="Eliza", age=34, preferred_operating_system=["Arch Linux", "macOS"]),
 ]
 
 laptops = [
@@ -38,7 +39,11 @@ laptops = [
 
 for person in people:
     possible_laptops = find_possible_laptops(laptops, person)
-    print(f"Possible laptops for {person.name}: {possible_laptops}")
+    formatted_laptops = ", ".join(
+        f"{laptop.manufacturer} {laptop.model} ({laptop.screen_size_in_inches}\", {laptop.operating_system})"
+        for laptop in possible_laptops
+    )
+    print(f"Possible laptops for {person.name}: {formatted_laptops}")
 
 # Task 13
 # Change the type annotation of `Person.preferred_operating_system` from `str` to `list[str]`.
