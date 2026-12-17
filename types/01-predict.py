@@ -14,7 +14,7 @@ def second(value):
 
 print(half(22))
 # Prediction: it will return 11
-# What actually happens and why: The / operator in Python always returns a float. We can use floor division (//) to return an integer in this case
+# What actually happens and why: The / operator in Python always returns a float, so the result appears as 11.0 instead of 11. We can use floor division (//) to return an integer in this case
 
 print(half("22"))
 # Prediction: it will return "2"
