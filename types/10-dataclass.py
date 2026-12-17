@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-@dataclass(frozen=True, eq=False)
+@dataclass(frozen=True)
 class Person:
     name: str
     age: int

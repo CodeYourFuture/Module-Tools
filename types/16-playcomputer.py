@@ -61,12 +61,12 @@ person2 = Parent("Elizaveta", "Alekseeva")
 # Prints: Elizaveta Alekseeva
 print(person2.get_name())
 # gives an attribute error: the class Parent doesn't have a get_full_name() method"
-print(person2.get_full_name())
+# print(person2.get_full_name())
 
 # gives an attribute error: the class Parent doesn't have a change_last_name() method"
-person2.change_last_name("Tyurina")
+# person2.change_last_name("Tyurina")
 
 # Prints: Elizaveta Alekseeva
 print(person2.get_name())
 # gives an attribute error: the class Parent doesn't have a get_full_name() method"
-print(person2.get_full_name())
+# print(person2.get_full_name())
