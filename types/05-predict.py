@@ -18,7 +18,7 @@ print(imran["address"])
 # This code contains some untyped objects.
 # Try checking it with mypy before running the code and predict what you think will happen when you run the code.
 #
-# Prediction:
+# Prediction: it will give an error
 #
-# Can you explain what actualy happens?
-#
+# Can you explain what actually happens?
+# "address" is not a valid key in the objects. Instead of returning undefined, Python gives a KeyError
