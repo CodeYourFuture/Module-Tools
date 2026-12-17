@@ -31,5 +31,10 @@ print_family_tree(family)
 
 # TASK 11
 # There is a bug in this code. Can you spot it?
-# Run your code through mypy. Does mypy spot it?
+# Pet is an object of class animal, not person, and it does not have an age property
+
+# Run your code through mypy. Does mypy spot it? No
 # Offer an explanation for what is happening.
+# I am defining the FamilyTree members property as a list, without specifying what type of objects it should expect.
+# changing the definition to <members: list[Person]> will allow mypy to detect the error
+
