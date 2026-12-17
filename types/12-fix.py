@@ -5,20 +5,46 @@ class Animal:
     name: str
     size: str
 
+    def __str__(self) -> str:
+        return f"{self.name} ({self.size} size)"
+
 @dataclass(frozen=True)
 class Person:
     name: str
     age: int
+
+    def __str__(self) -> str:
+            return f"{self.name} ({self.age} years old)"
+
+
+@dataclass(frozen=True)
+class Dinosaur:
+    name: str
+    size: str
+    diet: str
+    is_extinct: bool
+    has_feathers: bool | None
+    can_fly: bool | None
+
+    def format_status(self) -> str:
+        if self.is_extinct:
+            return "extinct"
+        return "extant"
+
+    
+    def __str__(self) -> str:
+        return f"{self.name} ({self.format_status()})"
+
 
 @dataclass(frozen=True)
 class Tree[T]:
     parent: T
     children: list[T]
 
-    def print_tree(self):
+    def print_tree(self) -> None:
         print(self.parent)
         for child in self.children:
-            print(child)
+            print(f"- {child}")
 
 fatma = Person(name="Fatma", age=4)
 aisha = Person(name="Aisha", age=6)
@@ -30,8 +56,18 @@ dogs = Animal(name="Dog", size="Medium")
 mammals = Animal(name="Mammals", size="Variable")
 species_tree = Tree[Animal](parent=mammals, children=[cats, dogs])
 
+
+maniraptora = Dinosaur(name="Maniraptora", size="variable", diet="variable", is_extinct=False, has_feathers=None, can_fly=None)
+velociraptor = Dinosaur(name="Velociraptor Mongoliensis", size="medium", diet="carnivore", is_extinct=True, has_feathers=True, can_fly=False)
+chicken = Dinosaur(name="Gallus Domesticus", size="small", diet="omnivore", is_extinct=False, has_feathers=True, can_fly=False)
+magpie = Dinosaur(name="Eurasian Magpie", size="small", diet="omnivore", is_extinct=False, has_feathers=True, can_fly=True)
+
+dinosaur_tree = Tree[Dinosaur](parent=maniraptora, children=[velociraptor, chicken, magpie])
+
+
 family_tree.print_tree()
 species_tree.print_tree()
+dinosaur_tree.print_tree()
 
 # TASK 12:
 # We are going to improve the printing in the above code.
