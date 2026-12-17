@@ -1,5 +1,2 @@
 node_modules
 testoutput.txt
-
-.venv/
-.mypy_cache/
