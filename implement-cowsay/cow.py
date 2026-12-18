@@ -1,9 +1,10 @@
 import cowsay
 import argparse
 
-parser = argparse.ArgumentParser() # Create a parser
+parser = argparse.ArgumentParser() 
 
-parser.add_argument("message", nargs="+") # Say what arguments we expect
+# nargs="+" so users can type a message with spaces without quotes
+parser.add_argument("message", nargs="+") 
 parser.add_argument("--animal", default="cow", choices=cowsay.char_names)
 
 args = parser.parse_args() # Read what the user typed
