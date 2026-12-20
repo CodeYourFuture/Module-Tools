@@ -1,5 +1,7 @@
 import argparse
+import os
 from pathlib import Path
+import stat
 import sys
 
 
@@ -13,8 +15,25 @@ def main():
     columns = [i for i, flag in enumerate("lwc") if getattr(args, flag)]
     columns = columns or [0, 1, 2]
     files = args.files or ["-"]
-    rows = []
+    totals = [0, 0, 0]
     status = 0
+
+    # Determine the width before printing any rows or waiting for stdin.
+    file_bytes = 0
+    minimum_width = 1
+    for file in files:
+        try:
+            info = os.fstat(sys.stdin.fileno()) if file == "-" else Path(file).stat()
+        except OSError:
+            continue
+        if stat.S_ISREG(info.st_mode):
+            file_bytes += info.st_size
+        else:
+            minimum_width = 7
+    width = max(len(str(file_bytes)), minimum_width)
+    if len(files) == len(columns) == 1:
+        width = 1
+
     for file in files:
         try:
             data = sys.stdin.buffer.read() if file == "-" else Path(file).read_bytes()
@@ -23,18 +42,15 @@ def main():
             status = 1
             continue
         words = data.decode("utf-8", errors="replace").split()
-        rows.append(((data.count(b"\n"), len(words), len(data)), file if args.files else ""))
-
-    totals = tuple(sum(counts[i] for counts, _ in rows) for i in range(3))
-    # Use a shared width so the counts line up with the total.
-    width = max(len(str(totals[2])), 7 if "-" in files else 1)
-    if len(files) == len(columns) == 1:
-        width = 1
-    if len(files) > 1:
-        rows.append((totals, "total"))
-    for counts, file in rows:
+        counts = (data.count(b"\n"), len(words), len(data))
+        for index, count in enumerate(counts):
+            totals[index] += count
         values = " ".join(f"{counts[i]:{width}}" for i in columns)
-        print(f"{values} {file}" if file else values)
+        print(f"{values} {file}" if args.files else values, flush=True)
+
+    if len(files) > 1:
+        values = " ".join(f"{totals[i]:{width}}" for i in columns)
+        print(f"{values} total")
     return status
 
 
