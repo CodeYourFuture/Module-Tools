@@ -1,4 +1,5 @@
 import argparse
+from contextlib import nullcontext
 from pathlib import Path
 import sys
 
@@ -7,7 +8,7 @@ def main():
     parser = argparse.ArgumentParser(description="Print the contents of files.")
     parser.add_argument("-n", action="store_true", help="Number every line.")
     parser.add_argument("-b", action="store_true", help="Number nonblank lines.")
-    parser.add_argument("files", nargs="+", type=Path)
+    parser.add_argument("files", nargs="*", default=["-"])
     args = parser.parse_args()
 
     output = sys.stdout.buffer
@@ -18,7 +19,10 @@ def main():
     # Keep counting across files, even if one file ends mid-line.
     for path in args.files:
         try:
-            with path.open("rb") as source:
+            if path == "-":
+                output.flush()
+            source_context = nullcontext(sys.stdin.buffer) if path == "-" else Path(path).open("rb")
+            with source_context as source:
                 for line in source:
                     blank = line in (b"\n", b"\r\n")
                     number_line = (args.n or args.b) and (not args.b or not blank)
@@ -27,7 +31,10 @@ def main():
                         line_number += 1
                     output.write(line)
                     at_line_start = line.endswith(b"\n")
+                    if path == "-":
+                        output.flush()
         except OSError as error:
+            output.flush()
             print(f"cat: {path}: {error.strerror}", file=sys.stderr)
             status = 1
 
