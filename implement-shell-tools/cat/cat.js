@@ -6,6 +6,11 @@ const TAB = "\t";
 const NEWLINE = "\n";
 const PADDING_AMOUNT = 6;
 const SPACE = " ";
+const ERROR_MESSAGES = {
+  ENOENT: "No such file or directory",
+  EACCES: "Permission denied",
+  EISDIR: "Is a directory",
+};
 
 // this function is meant to separate usable arguments
 // and the input(filePath) for the program
@@ -26,7 +31,7 @@ function parseArgs(argv = process.argv) {
 }
 
 function numberedPrint(lines, options, lineIndex) {
-  lines.forEach((line) => {
+  for (const line of lines) {
     let output = "";
 
     if (options.number || (options.numberNonblank && line !== "")) {
@@ -35,9 +40,9 @@ function numberedPrint(lines, options, lineIndex) {
     }
 
     output += line;
-
     console.log(output);
-  });
+  }
+  return lineIndex;
 }
 
 function main() {
@@ -49,19 +54,22 @@ function main() {
   }
 
   let lineIndex = 1;
-  options.filePaths.forEach((filePath) => {
-    fs.readFile(filePath, "utf8", function (err, data) {
-      if (err) {
-        return console.error("Error opening file:", err);
-      }
-      data = data.trimEnd();
 
-      lines = data.split(NEWLINE);
-      numberedPrint(lines, options, lineIndex);
-    });
-  });
+  for (const filePath of options.filePaths) {
+    let data;
+    try {
+      data = fs.readFileSync(filePath, "utf8");
+      const lines = data.split(NEWLINE);
+
+      lineIndex = numberedPrint(lines, options, lineIndex);
+    } catch (error) {
+      const reason = ERROR_MESSAGES[error.code] || error.message;
+      console.error(`cat: ${error}: ${reason}`);
+      process.exitCode = 1;
+      continue;
+    }
+  }
 }
-
 if (require.main === module) {
   main();
 }
