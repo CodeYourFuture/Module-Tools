@@ -2,15 +2,11 @@
 
 const fs = require("fs");
 const { Command } = require("commander");
+const util = require("node:util");
 const TAB = "\t";
 const NEWLINE = "\n";
 const PADDING_AMOUNT = 6;
 const SPACE = " ";
-const ERROR_MESSAGES = {
-  ENOENT: "No such file or directory",
-  EACCES: "Permission denied",
-  EISDIR: "Is a directory",
-};
 
 // this function is meant to separate usable arguments
 // and the input(filePath) for the program
@@ -45,6 +41,16 @@ function numberedPrint(lines, options, lineIndex) {
   return lineIndex;
 }
 
+function errorReason(error) {
+  const entry = util.getSystemErrorMap().get(error.errno);
+  if (!entry) return error.message;
+
+  const [code, description] = entry;
+  if (code === "EISDIR") return "Is a directory";
+
+  return description[0].toUpperCase() + description.slice(1);
+}
+
 function main() {
   const options = parseArgs();
 
@@ -58,13 +64,11 @@ function main() {
   for (const filePath of options.filePaths) {
     let data;
     try {
-      data = fs.readFileSync(filePath, "utf8");
+      data = fs.readFileSync(filePath, "utf8").trimEnd();
       const lines = data.split(NEWLINE);
-
       lineIndex = numberedPrint(lines, options, lineIndex);
     } catch (error) {
-      const reason = ERROR_MESSAGES[error.code] || error.message;
-      console.error(`cat: ${error}: ${reason}`);
+      console.error(`cat: ${filePath}: ${errorReason(error)}`);
       process.exitCode = 1;
       continue;
     }
