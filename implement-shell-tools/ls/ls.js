@@ -2,15 +2,16 @@
 
 const fs = require("fs");
 const { Command } = require("commander");
+const { log } = require("console");
 const TAB = "\t";
 const NEWLINE = "\n";
+const SPACE = " ";
 
 function main() {
   const program = new Command();
   program
     .option("-1", "list one entry per line")
     .option("-a, --all", "include entries starting with .")
-    .option("-R, --recursive", "list subdirectories recursively")
     .option("-p", "append / indicator to directories")
     .argument("[paths...]");
   program.parse(process.argv);
@@ -23,7 +24,7 @@ function main() {
     // print current dir for each dir to
     // not cause confusion
 
-    if (filePaths.length > 1 || options.recursive) {
+    if (filePaths.length > 1) {
       console.log(filePath + ":");
     }
 
@@ -32,37 +33,27 @@ function main() {
     if (isDir) {
       const contents = fs.readdirSync(filePath, {
         withFileTypes: true,
-        recursive: options.recursive,
       });
 
       let toPrint = "";
 
       contents.forEach((i) => {
         // add slash if folder
-
         let addSlash = "";
         if (i.isDirectory() && options.p) {
           addSlash = "/";
         }
 
-        let suffix =
-          options["1"] || (options.recursive && i.isDirectory())
-            ? NEWLINE
-            : TAB;
+        // if (options.all && i.name.startsWith(".")) {
+        //
+        // }
 
-        // Recursive stuff
-        let prefix = "";
-
-        if (options.recursive && i.isDirectory()) {
-          addSlash += ":";
-          prefix = NEWLINE + i.path + "/";
-        }
-
-        const firstChar = i.name.charAt(0);
-        if (options.all || firstChar !== ".") {
-          toPrint += prefix + i.name + addSlash + suffix;
-        }
+        toPrint += i.name + addSlash + TAB;
       });
+
+      if (options.all) {
+        toPrint = "." + SPACE + ".." + SPACE + toPrint;
+      }
 
       process.stdout.write(toPrint + NEWLINE);
     } else {
