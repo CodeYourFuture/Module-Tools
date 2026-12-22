@@ -3,3 +3,6 @@ Answer the following questions:
 What is the difference between a method and a function?
 Can you give some advantages of methods over functions?
 
+A function can be called on its own, like is_adult(person). A method belongs to a class and is usually called on an object, like person.is_adult(). Python passes that object to the method as self.
+
+Methods keep related behaviour close to the data it uses. If Person changes how it stores age, the method can handle that change while callers keep using person.is_adult().
