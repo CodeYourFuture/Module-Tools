@@ -31,7 +31,7 @@ function numberedPrint(lines, options, lineIndex) {
 
   for (const line of lines) {
     if (options.number || (options.numberNonblank && line !== "")) {
-      output += lineIndex + " ";
+      output += String(lineIndex).padStart(PADDING_AMOUNT, " ") + TAB;
       lineIndex += 1;
     }
 
@@ -64,10 +64,8 @@ function main() {
   let lineIndex = 1;
 
   for (const filePath of options.filePaths) {
-    let data;
     try {
-      data = fs.readFileSync(filePath, "utf8");
-
+      const data = fs.readFileSync(filePath, "utf8");
       const lines = data.split(NEWLINE);
 
       if (lines.at(-1) === "") {
