@@ -27,17 +27,19 @@ function parseArgs(argv = process.argv) {
 }
 
 function numberedPrint(lines, options, lineIndex) {
-  for (const line of lines) {
-    let output = "";
+  let output = "";
 
+  for (const line of lines) {
     if (options.number || (options.numberNonblank && line !== "")) {
       output += lineIndex + " ";
       lineIndex += 1;
     }
 
-    output += line;
-    console.log(output);
+    output += line + NEWLINE;
   }
+
+  process.stdout.write(output);
+
   return lineIndex;
 }
 
@@ -64,8 +66,14 @@ function main() {
   for (const filePath of options.filePaths) {
     let data;
     try {
-      data = fs.readFileSync(filePath, "utf8").trimEnd();
+      data = fs.readFileSync(filePath, "utf8");
+
       const lines = data.split(NEWLINE);
+
+      if (lines.at(-1) === "") {
+        lines.pop();
+      }
+
       lineIndex = numberedPrint(lines, options, lineIndex);
     } catch (error) {
       console.error(`cat: ${filePath}: ${errorReason(error)}`);
