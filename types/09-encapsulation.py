@@ -7,6 +7,12 @@
 #
 #
 
+# Encapsulation lets a class decide how other code can use its data.
+# For example, Person keeps its age private and gives us is_adult().
+# If Person starts storing a birthday instead, callers can keep using that method.
+# The trade-off is that extra methods take more code, and callers can only use
+# the operations the class provides.
+
 # STRETCH TASK 9.1
 #
 # In the following  class, make the name property private
