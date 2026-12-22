@@ -11,10 +11,12 @@ function main() {
     .option("-1", "list one entry per line")
     .option("-a, --all", "include entries starting with .")
     .option("-R, --recursive", "list subdirectories recursively")
+    .option("-p", "append / indicator to directories")
     .argument("[paths...]");
   program.parse(process.argv);
 
   const options = program.opts();
+
   const filePaths = program.args.length === 0 ? ["."] : program.args;
 
   filePaths.forEach((filePath) => {
@@ -37,7 +39,11 @@ function main() {
 
       contents.forEach((i) => {
         // add slash if folder
-        let addSlash = i.isFile() ? "" : "/";
+
+        let addSlash = "";
+        if (i.isDirectory() && options.p) {
+          addSlash = "/";
+        }
 
         let suffix =
           options["1"] || (options.recursive && i.isDirectory())
