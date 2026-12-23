@@ -12,13 +12,7 @@ PADDING_AMOUNT = 6
 SPACE = " "
 
 
-def sort_key(name: str):
-    return (name.lstrip(".").lower(), name)
-
-
-def print_dir(dir: Iterator[os.DirEntry], args):
-    end = NEWLINE if args.one_column else SPACE
-
+def print_dir(dir: Iterator[os.DirEntry], args) -> str:
     entries = []
     if args.all:
         entries += [(".", True), ("..", True)]
@@ -27,12 +21,13 @@ def print_dir(dir: Iterator[os.DirEntry], args):
         if args.all or dir_entry.name[0] != ".":
             entries.append((dir_entry.name, dir_entry.is_dir()))
 
-    entries.sort(key=lambda e: sort_key(e[0]))
+    entries.sort(key=lambda entry: entry[0])
 
     names = [
         name + "/" if is_dir and args.append_slash else name for name, is_dir in entries
     ]
-    print(end.join(names))
+    end = NEWLINE if args.one_column or not sys.stdout.isatty() else SPACE
+    return end.join(names)
 
 
 def main():
@@ -60,21 +55,29 @@ def main():
         action="store_true",
         help="Append / indicator to directories.",
         dest="append_slash",
-        default=True,
     )
 
     args = parser.parse_args()
 
+    output = []
     for path in args.file_paths:
         try:
             if path.is_dir():
-                dir = os.scandir(path)
-                print_dir(dir, args)
+                with os.scandir(path) as dir:
+                    contents = print_dir(dir, args)
+                if len(args.file_paths) > 1:
+                    output.append(f"{path}:{NEWLINE}{contents}")
+                else:
+                    output.append(contents)
             else:
-                print(path)
+                output.append(str(path))
 
         except OSError as e:
             print(f"{parser.prog}: {path}: {e.strerror}", file=sys.stderr)
+
+    separator = NEWLINE * 2 if len(args.file_paths) > 1 else NEWLINE
+    if output:
+        print(separator.join(output))
 
 
 if __name__ == "__main__":
