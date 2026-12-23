@@ -60,8 +60,7 @@ function main() {
 
   if (options.filePaths.length === 0) {
     console.error("No file provided. Please provide a file to read.");
-    process.exitCode = 1;
-    return;
+    process.exit(1);
   }
 
   let lineIndex = 1;
