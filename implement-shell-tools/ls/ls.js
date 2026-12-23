@@ -30,6 +30,14 @@ function prettyPrint(contents, options) {
     if (!i.name.startsWith(".") || options.all) {
       toPrint += i.name + addSlash + SPACE;
     }
+
+    if (options["1"]) {
+      toPrint += NEWLINE;
+    }
+  }
+
+  if (options["1"]) {
+    toPrint = toPrint.slice(0, -1);
   }
 
   if (options.all && options.p) {
