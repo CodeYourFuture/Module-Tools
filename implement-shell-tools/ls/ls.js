@@ -3,9 +3,20 @@
 const fs = require("fs");
 const { Command } = require("commander");
 const { log } = require("console");
+const util = require("node:util");
 const TAB = "\t";
 const NEWLINE = "\n";
 const SPACE = " ";
+
+function errorReason(error) {
+  const entry = util.getSystemErrorMap().get(error.errno);
+  if (!entry) return error.message;
+
+  const [code, description] = entry;
+  if (code === "EISDIR") return "Is a directory";
+
+  return description[0].toUpperCase() + description.slice(1);
+}
 
 function prettyPrint(contents, options) {
   let toPrint = "";
@@ -43,25 +54,30 @@ function main() {
 
   const filePaths = program.args.length === 0 ? ["."] : program.args;
 
-  filePaths.forEach((filePath) => {
-    // print current dir for each dir to
-    // not cause confusion
-    if (filePaths.length > 1) {
-      console.log(filePath + ":");
-    }
+  for (const filePath of filePaths) {
+    try {
+      // print current dir for each dir to not cause confusion
+      if (filePaths.length > 1) {
+        console.log(filePath + ":");
+      }
 
-    const isDir = fs.statSync(filePath).isDirectory();
-    // if its a dir we open and print contents
-    if (isDir) {
-      const contents = fs.readdirSync(filePath, {
-        withFileTypes: true,
-      });
+      const isDir = fs.statSync(filePath).isDirectory();
+      // if its a dir we open and print contents
+      if (isDir) {
+        const contents = fs.readdirSync(filePath, {
+          withFileTypes: true,
+        });
 
-      prettyPrint(contents, options);
-    } else {
-      console.log(filePath);
+        prettyPrint(contents, options);
+      } else {
+        console.log(filePath);
+      }
+    } catch (error) {
+      console.error(`ls: ${filePath}: ${errorReason(error)}`);
+      process.exitCode = 1;
+      continue;
     }
-  });
+  }
 }
 
 return main();
