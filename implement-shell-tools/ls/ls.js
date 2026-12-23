@@ -6,6 +6,7 @@ const util = require("node:util");
 const TAB = "\t";
 const NEWLINE = "\n";
 const SPACE = " ";
+const TWOSPACES = "  ";
 
 function errorReason(error) {
   const entry = util.getSystemErrorMap().get(error.errno);
@@ -34,7 +35,7 @@ function prettyPrint(contents, options) {
 
   if (names.length === 0) return;
 
-  const separator = options["1"] ? NEWLINE : SPACE;
+  const separator = options["1"] ? NEWLINE : TWOSPACES;
   process.stdout.write(names.join(separator) + NEWLINE);
 }
 
@@ -70,7 +71,7 @@ function main() {
 
   // pass 2: files
   if (files.length > 0) {
-    const separator = options["1"] ? NEWLINE : SPACE;
+    const separator = options["1"] ? NEWLINE : TWOSPACES;
     process.stdout.write(files.join(separator) + NEWLINE);
   }
 
