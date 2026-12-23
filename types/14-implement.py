@@ -1,10 +1,20 @@
+from collections import Counter
 from dataclasses import dataclass
+from enum import Enum
+import sys
+
+
+class OperatingSystem(Enum):
+    ARCH = "arch"
+    UBUNTU = "ubuntu"
+    MACOS = "macos"
+
 
 @dataclass(frozen=True)
 class Person:
     name: str
     age: int
-    preferred_operating_system: str
+    preferred_operating_system: OperatingSystem
 
 
 @dataclass(frozen=True)
@@ -13,32 +23,62 @@ class Laptop:
     manufacturer: str
     model: str
     screen_size_in_inches: float
-    operating_system: str
+    operating_system: OperatingSystem
 
 
-def find_possible_laptops(laptops: list[Laptop], person: Person) -> list[Laptop]:
-    possible_laptops = []
-    for laptop in laptops:
-        if laptop.operating_system == person.preferred_operating_system:
-            possible_laptops.append(laptop)
-    return possible_laptops
+def read_person() -> Person:
+    name = input("Name: ").strip()
+    if not name:
+        raise ValueError("Please enter a name.")
+    try:
+        age = int(input("Age: ").strip())
+    except ValueError:
+        raise ValueError("Please enter a whole number for age.") from None
+    if age < 0:
+        raise ValueError("Age must be zero or higher.")
+
+    choices = ", ".join(system.value for system in OperatingSystem)
+    # Convert the text here so the rest of the program uses known OS values.
+    try:
+        system = OperatingSystem(input(f"Preferred OS ({choices}): ").strip().lower())
+    except ValueError:
+        raise ValueError(f"Please choose an operating system from {choices}.") from None
+    return Person(name, age, system)
 
 
-people = [
-    Person(name="Imran", age=22, preferred_operating_system="ubuntu"),
-    Person(name="Eliza", age=34, preferred_operating_system="arch"),
-]
+def main() -> int:
+    people = [
+        Person("Imran", 22, OperatingSystem.UBUNTU),
+        Person("Eliza", 34, OperatingSystem.ARCH),
+    ]
+    laptops = [
+        Laptop(1, "Dell", "XPS", 13, OperatingSystem.ARCH),
+        Laptop(2, "Dell", "XPS", 15, OperatingSystem.UBUNTU),
+        Laptop(3, "Dell", "XPS", 15, OperatingSystem.UBUNTU),
+        Laptop(4, "Apple", "macBook", 13, OperatingSystem.MACOS),
+    ]
+    try:
+        people.append(read_person())
+    except EOFError:
+        print("Please enter a name, age, and operating system.", file=sys.stderr)
+        return 1
+    except ValueError as error:
+        print(error, file=sys.stderr)
+        return 1
 
-laptops = [
-    Laptop(id=1, manufacturer="Dell", model="XPS", screen_size_in_inches=13, operating_system="arch"),
-    Laptop(id=2, manufacturer="Dell", model="XPS", screen_size_in_inches=15, operating_system="ubuntu"),
-    Laptop(id=3, manufacturer="Dell", model="XPS", screen_size_in_inches=15, operating_system="ubuntu"),
-    Laptop(id=4, manufacturer="Apple", model="macBook", screen_size_in_inches=13, operating_system="macos"),
-]
+    availability = Counter(laptop.operating_system for laptop in laptops)
+    most_available, best_count = availability.most_common(1)[0]
+    for person in people:
+        system = person.preferred_operating_system
+        count = availability[system]
+        print(f"{person.name}: {count} available with {system.value}.")
+        if best_count > count:
+            print(f"You are more likely to get a laptop with {most_available.value}.")
+    return 0
 
-for person in people:
-    possible_laptops = find_possible_laptops(laptops, person)
-    print(f"Possible laptops for {person.name}: {possible_laptops}")
+
+if __name__ == "__main__":
+    sys.exit(main())
 
 # TASK 14
 # The above code currently handles operating systems as strings.
