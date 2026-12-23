@@ -14,17 +14,24 @@ parser.add_argument("files", nargs="+", help="The files to print")
 args = parser.parse_args()
 
 counter = 0
+exit_status = 0
 for path in args.files:
-    with open(path, "rb") as f:
-        for line in f:
-            if args.number_nonblank:
-                if line.strip(b"\n") == b"":
-                    sys.stdout.buffer.write(line)
-                else:
+    try:
+        with open(path, "rb") as f:
+            for line in f:
+                if args.number_nonblank:
+                    if line.strip(b"\n") == b"":
+                        sys.stdout.buffer.write(line)
+                    else:
+                        counter += 1
+                        sys.stdout.buffer.write(f"{counter:6}\t".encode() + line)
+                elif args.number:
                     counter += 1
                     sys.stdout.buffer.write(f"{counter:6}\t".encode() + line)
-            elif args.number:
-                counter += 1
-                sys.stdout.buffer.write(f"{counter:6}\t".encode() + line)
-            else:
-                sys.stdout.buffer.write(line)
+                else:
+                    sys.stdout.buffer.write(line)
+    except FileNotFoundError:
+        print(f"cat: {path}: No such file or directory", file=sys.stderr)
+        exit_status = 1
+
+sys.exit(exit_status)
