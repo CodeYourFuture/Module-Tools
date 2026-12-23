@@ -33,3 +33,7 @@ print_family_tree(family)
 # There is a bug in this code. Can you spot it?
 # Run your code through mypy. Does mypy spot it?
 # Offer an explanation for what is happening.
+
+# Gromit is an Animal, so he has a species but no age. The loop crashes there.
+# Mypy misses this with its default settings because list does not say what its items are.
+# Using list[Person] would let mypy flag the pet when the family is created.
