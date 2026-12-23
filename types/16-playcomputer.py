@@ -27,16 +27,16 @@ class Child(Parent):
 # Describe what is happening and why on each line below here
 # If any lines cause errors, comment out the line and explain why the error happens
 
-person1 = Child("Elizaveta", "Alekseeva")
-print(person1.get_name())
-print(person1.get_full_name())
-person1.change_last_name("Tyurina")
-print(person1.get_name())
-print(person1.get_full_name())
+person1 = Child("Elizaveta", "Alekseeva")  # Child starts with an empty name history.
+print(person1.get_name())  # Elizaveta Alekseeva, using the method from Parent.
+print(person1.get_full_name())  # Elizaveta Alekseeva, with no earlier surname to add.
+person1.change_last_name("Tyurina")  # This saves Alekseeva before changing the surname.
+print(person1.get_name())  # Elizaveta Tyurina, using the current surname.
+print(person1.get_full_name())  # Elizaveta Tyurina (née Alekseeva), using the history.
 
-person2 = Parent("Elizaveta", "Alekseeva")
-print(person2.get_name())
-print(person2.get_full_name())
-person2.change_last_name("Tyurina")
-print(person2.get_name())
-print(person2.get_full_name())
+person2 = Parent("Elizaveta", "Alekseeva")  # Parent stores the two names.
+print(person2.get_name())  # Elizaveta Alekseeva.
+# print(person2.get_full_name())  # AttributeError because only Child has this method.
+# person2.change_last_name("Tyurina")  # AttributeError for the same reason.
+print(person2.get_name())  # Elizaveta Alekseeva because the surname never changed.
+# print(person2.get_full_name())  # Parent still has no get_full_name method.
