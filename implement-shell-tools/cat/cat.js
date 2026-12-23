@@ -3,11 +3,9 @@
 const fs = require("fs");
 const { Command } = require("commander");
 const util = require("node:util");
-const { log } = require("node:console");
 const TAB = "\t";
 const NEWLINE = "\n";
 const PADDING_AMOUNT = 6;
-const SPACE = " ";
 
 // this function is meant to separate usable arguments
 // and the input(filePath) for the program
@@ -62,7 +60,8 @@ function main() {
 
   if (options.filePaths.length === 0) {
     console.error("No file provided. Please provide a file to read.");
-    return 1;
+    process.exitCode = 1;
+    return;
   }
 
   let lineIndex = 1;
