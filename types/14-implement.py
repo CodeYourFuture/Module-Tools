@@ -26,6 +26,14 @@ class Laptop:
     operating_system: OperatingSystem
 
 
+def find_possible_laptops(laptops: list[Laptop], person: Person) -> list[Laptop]:
+    possible_laptops = []
+    for laptop in laptops:
+        if laptop.operating_system == person.preferred_operating_system:
+            possible_laptops.append(laptop)
+    return possible_laptops
+
+
 def read_person() -> Person:
     name = input("Name: ").strip()
     if not name:
@@ -70,7 +78,10 @@ def main() -> int:
     most_available, best_count = availability.most_common(1)[0]
     for person in people:
         system = person.preferred_operating_system
-        count = availability[system]
+        possible_laptops = find_possible_laptops(laptops, person)
+        print(f"Possible laptops for {person.name}: {possible_laptops}")
+        # Count the same laptops we just showed this person.
+        count = len(possible_laptops)
         print(f"{person.name}: {count} available with {system.value}.")
         if best_count > count:
             print(f"You are more likely to get a laptop with {most_available.value}.")
