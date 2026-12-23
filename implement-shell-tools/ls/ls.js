@@ -3,9 +3,7 @@
 const fs = require("fs");
 const { Command } = require("commander");
 const util = require("node:util");
-const TAB = "\t";
 const NEWLINE = "\n";
-const SPACE = " ";
 const TWOSPACES = "  ";
 
 function errorReason(error) {
