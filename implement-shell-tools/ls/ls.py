@@ -59,25 +59,29 @@ def main():
 
     args = parser.parse_args()
 
-    output = []
+    files = []
+    directories = []
     for path in args.file_paths:
         try:
             if path.is_dir():
                 with os.scandir(path) as dir:
                     contents = print_dir(dir, args)
                 if len(args.file_paths) > 1:
-                    output.append(f"{path}:{NEWLINE}{contents}")
+                    directories.append(f"{path}:{NEWLINE}{contents}")
                 else:
-                    output.append(contents)
+                    directories.append(contents)
             else:
-                output.append(str(path))
+                files.append(str(path))
 
         except OSError as e:
             print(f"{parser.prog}: {path}: {e.strerror}", file=sys.stderr)
 
-    separator = NEWLINE * 2 if len(args.file_paths) > 1 else NEWLINE
-    if output:
-        print(separator.join(output))
+    sections = []
+    if files:
+        sections.append(NEWLINE.join(files))
+    sections.extend(directories)
+    if sections:
+        print((NEWLINE * 2 if len(args.file_paths) > 1 else NEWLINE).join(sections))
 
 
 if __name__ == "__main__":
