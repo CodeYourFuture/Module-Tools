@@ -7,6 +7,27 @@ const TAB = "\t";
 const NEWLINE = "\n";
 const SPACE = " ";
 
+function prettyPrint(contents, options) {
+  let toPrint = "";
+  for (const i of contents) {
+    // add slash if folder
+    let addSlash = "";
+    if (i.isDirectory() && options.p) {
+      addSlash = "/";
+    }
+
+    if (!i.name.startsWith(".") || options.all) {
+      toPrint += i.name + addSlash + SPACE;
+    }
+  }
+
+  if (options.all) {
+    toPrint = "." + SPACE + ".." + SPACE + toPrint;
+  }
+
+  process.stdout.write(toPrint + NEWLINE);
+}
+
 function main() {
   const program = new Command();
   program
@@ -23,7 +44,6 @@ function main() {
   filePaths.forEach((filePath) => {
     // print current dir for each dir to
     // not cause confusion
-
     if (filePaths.length > 1) {
       console.log(filePath + ":");
     }
@@ -35,27 +55,7 @@ function main() {
         withFileTypes: true,
       });
 
-      let toPrint = "";
-
-      contents.forEach((i) => {
-        // add slash if folder
-        let addSlash = "";
-        if (i.isDirectory() && options.p) {
-          addSlash = "/";
-        }
-
-        // if (options.all && i.name.startsWith(".")) {
-        //
-        // }
-
-        toPrint += i.name + addSlash + TAB;
-      });
-
-      if (options.all) {
-        toPrint = "." + SPACE + ".." + SPACE + toPrint;
-      }
-
-      process.stdout.write(toPrint + NEWLINE);
+      prettyPrint(contents, options);
     } else {
       console.log(filePath);
     }
