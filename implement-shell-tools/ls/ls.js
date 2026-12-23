@@ -2,7 +2,6 @@
 
 const fs = require("fs");
 const { Command } = require("commander");
-const { log } = require("console");
 const util = require("node:util");
 const TAB = "\t";
 const NEWLINE = "\n";
@@ -20,6 +19,7 @@ function errorReason(error) {
 
 function prettyPrint(contents, options) {
   let toPrint = "";
+
   for (const i of contents) {
     // add slash if folder
     let addSlash = "";
@@ -62,28 +62,44 @@ function main() {
 
   const filePaths = program.args.length === 0 ? ["."] : program.args;
 
+  const files = [];
+  const dirs = [];
+
+  // pass 1: sort paths into groups
   for (const filePath of filePaths) {
     try {
-      // print current dir for each dir to not cause confusion
-      if (filePaths.length > 1) {
-        console.log(filePath + ":");
-      }
-
-      const isDir = fs.statSync(filePath).isDirectory();
-      // if its a dir we open and print contents
-      if (isDir) {
-        const contents = fs.readdirSync(filePath, {
-          withFileTypes: true,
-        });
-
-        prettyPrint(contents, options);
+      if (fs.statSync(filePath).isDirectory()) {
+        dirs.push(filePath);
       } else {
-        console.log(filePath);
+        files.push(filePath);
       }
     } catch (error) {
       console.error(`ls: ${filePath}: ${errorReason(error)}`);
       process.exitCode = 1;
-      continue;
+    }
+  }
+
+  // pass 2: files
+  if (files.length > 0) {
+    const separator = options["1"] ? NEWLINE : SPACE;
+    process.stdout.write(files.join(separator) + NEWLINE);
+  }
+
+  // pass 3: directories
+  let needsBlankLine = files.length > 0;
+
+  for (const dir of dirs) {
+    try {
+      const contents = fs.readdirSync(dir, { withFileTypes: true });
+
+      if (needsBlankLine) console.log();
+      if (filePaths.length > 1) console.log(dir + ":");
+
+      prettyPrint(contents, options);
+      needsBlankLine = true;
+    } catch (error) {
+      console.error(`ls: ${dir}: ${errorReason(error)}`);
+      process.exitCode = 1;
     }
   }
 }
