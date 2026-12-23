@@ -78,5 +78,10 @@ print(unsorted_values.max_gap_between_values())  # This doesn't work - the super
 #
 # Q1: If you know in advance you need to frequently access the largest item of the list, which class will be more efficient and why?
 #
+# SortedImmutableNumberList sorts once, then largest() can read the last item.
+# ImmutableNumberList has to look through every item each time.
+#
 # Q2: If you know in advance you will be initialising many of them repeatedly, which class will be more efficient and why?
 #
+# ImmutableNumberList is quicker to create because it just copies the items.
+# The sorted version also sorts them every time a new instance is created.

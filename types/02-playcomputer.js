@@ -9,9 +9,11 @@ const rl = readline.createInterface({
 rl.question("What URL should we fetch?\n> ", async (url) => {
 	const response = await fetch(url);
 	if (!response.ok) {
+		// The body is a stream here. Read it with await response.text() before looking for words.
 		if (response.body.toLowerCase().includes("permission")) {
 			console.error("You didn't have permission to get that URL");
 		} else {
+			// This would also show the stream object instead of the response text.
 			console.error(`The request failed - body: ${response.body}`);
 		}
 		process.exit(1);
@@ -27,3 +29,5 @@ rl.question("What URL should we fetch?\n> ", async (url) => {
 // TASK 2
 // Read through this file and predict what it does.
 // Leave a comment on any lines if you spot any errors, offering an explanation of the problem.
+// My prediction: it asks for a URL and prints the JSON if the request works.
+// If the server sends an error, it crashes while trying to lowercase the body.

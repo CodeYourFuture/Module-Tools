@@ -18,7 +18,9 @@ print(imran["address"])
 # This code contains some untyped objects.
 # Try checking it with mypy before running the code and predict what you think will happen when you run the code.
 #
-# Prediction:
+# Prediction: It will print Imran, then raise a KeyError for the missing address.
 #
-# Can you explain what actualy happens?
+# Can you explain what actually happens?
+# I got Imran, then a KeyError. There is no address key in the dictionary.
+# Mypy sees a dictionary with string keys, so it does not check which keys exist.
 #

@@ -1,22 +1,28 @@
-class Person:
-    def __init__(self, name: str, age: int, preferred_car_brand: str):
-        self.name = name
-        self.age = age
-        self.preferred_car_brand = preferred_car_brand
+from dataclasses import dataclass
 
-    def is_adult(self):
+
+@dataclass(frozen=True)
+class Person:
+    name: str
+    age: int
+    preferred_car_brand: str
+
+    def is_adult(self) -> bool:
         return self.age >= 18
 
-def drivers_license_check(person: Person):
-  if person.is_adult():
-    return 'Valid drivers license'
+    def greet(self) -> str:
+        return f"Hello {self.name}!"
 
-  return 'This person is underage!'
+
+def drivers_license_check(person: Person) -> str:
+    if person.is_adult():
+        return "Valid drivers license"
+    return "This person is underage!"
+
 
 imran = Person("Imran", 22, "Mercedes")
-print(imran) # should print out all fields
-print(drivers_license_check(imran)) # should return 'Valid drivers license'
-
+print(imran)
+print(drivers_license_check(imran))
 
 # TASK 10.1:
 # Convert the above `Person` class into a value type using `@dataclass`
@@ -31,3 +37,7 @@ print(drivers_license_check(imran)) # should return 'Valid drivers license'
 # Read the @dataclass documentation here: https://docs.python.org/3/library/dataclasses.html
 # Explain what `frozen=True` does to the class?
 # What other options could you play around with and explore? Offer suggestions for any that would be useful here.
+
+# The dataclass writes the constructor and lets us print and compare the fields.
+# frozen=True stops us from reassigning fields after creating a Person.
+# kw_only=True could make calls clearer by asking us to write names like age=22.

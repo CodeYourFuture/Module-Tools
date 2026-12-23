@@ -1,16 +1,18 @@
 class Person:
-    def __init__(self, name: str, age: int, preferred_operating_system: str):
+    def __init__(self, name: str, age: int, preferred_operating_system: str) -> None:
         self.name = name
         self.age = age
         self.preferred_operating_system = preferred_operating_system
 
+
+def likes_apple(person: Person) -> bool:
+    return person.preferred_operating_system in ("macOS", "iOS")
+
 imran = Person("Imran", 22, "Ubuntu")
 print(imran.name)
-print(imran.address)
 
 eliza = Person("Eliza", 34, "Arch Linux")
 print(eliza.name)
-print(eliza.address)
 
 # TASK 6.1:
 # Run mypy and fix any errors.
@@ -25,3 +27,6 @@ print(eliza.address)
 # TASK 6.3:
 # Compare objects and classes
 # What are some advantages and disadvantages of each?
+
+# A dictionary is quick to make, but a missing key can surprise you at runtime.
+# A class takes more setup, but it gives every Person the same fields so mypy can catch typos.

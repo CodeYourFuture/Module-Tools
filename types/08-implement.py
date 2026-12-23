@@ -1,17 +1,30 @@
+from datetime import date
+
+
 class Person:
-    def __init__(self, name: str, age: int, preferred_car_brand: str):
+    def __init__(self, name: str, date_of_birth: date, preferred_car_brand: str):
         self.name = name
-        self.age = age
+        self.date_of_birth = date_of_birth
         self.preferred_car_brand = preferred_car_brand
 
-def drivers_license_check(person: Person):
-  if person.is_adult():
-    return 'Valid drivers license'
+    def is_adult(self) -> bool:
+        today = date.today()
+        birthday = (self.date_of_birth.month, self.date_of_birth.day)
+        age = today.year - self.date_of_birth.year
+        # Take off a year if their birthday is still ahead this year.
+        if (today.month, today.day) < birthday:
+            age -= 1
+        return age >= 18
 
-  return 'This person is underage!'
 
-imran = Person("Imran", 22, "Mercedes")
-print(drivers_license_check(imran)) # should return 'Valid drivers license'
+def drivers_license_check(person: Person) -> str:
+    if person.is_adult():
+        return "Valid drivers license"
+    return "This person is underage!"
+
+
+imran = Person("Imran", date(2000, 1, 1), "Mercedes")
+print(drivers_license_check(imran))
 
 # TASK 8:
 #
@@ -26,3 +39,6 @@ print(drivers_license_check(imran)) # should return 'Valid drivers license'
 # What kind of error do you get? Is it helpful in identifying where your next change needs to be?
 #
 # Now update only the `is_adult` method to fix the error and check everything works correctly.
+
+# The old method would raise AttributeError at self.age after the field was removed.
+# The error points to the method that needs to work out age from the date of birth.
