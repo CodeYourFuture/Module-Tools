@@ -21,7 +21,9 @@ function prettyPrint(contents, options) {
     }
   }
 
-  if (options.all) {
+  if (options.all && options.p) {
+    toPrint = "./" + SPACE + "../" + SPACE + toPrint;
+  } else if (options.all) {
     toPrint = "." + SPACE + ".." + SPACE + toPrint;
   }
 
