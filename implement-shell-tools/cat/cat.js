@@ -3,6 +3,7 @@
 const fs = require("fs");
 const { Command } = require("commander");
 const util = require("node:util");
+const { log } = require("node:console");
 const TAB = "\t";
 const NEWLINE = "\n";
 const PADDING_AMOUNT = 6;
@@ -26,7 +27,7 @@ function parseArgs(argv = process.argv) {
   };
 }
 
-function numberedPrint(lines, options, lineIndex) {
+function numberedPrint(lines, options, lineIndex, endsWithNewline) {
   let output = "";
 
   for (const line of lines) {
@@ -38,6 +39,9 @@ function numberedPrint(lines, options, lineIndex) {
     output += line + NEWLINE;
   }
 
+  if (!endsWithNewline) {
+    output = output.slice(0, -1);
+  }
   process.stdout.write(output);
 
   return lineIndex;
@@ -68,11 +72,12 @@ function main() {
       const data = fs.readFileSync(filePath, "utf8");
       const lines = data.split(NEWLINE);
 
-      if (lines.at(-1) === "") {
+      const endsWithNewline = lines.at(-1) === "";
+      if (endsWithNewline) {
         lines.pop();
       }
 
-      lineIndex = numberedPrint(lines, options, lineIndex);
+      lineIndex = numberedPrint(lines, options, lineIndex, endsWithNewline);
     } catch (error) {
       console.error(`cat: ${filePath}: ${errorReason(error)}`);
       process.exitCode = 1;
