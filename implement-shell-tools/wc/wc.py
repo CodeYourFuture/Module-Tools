@@ -79,6 +79,8 @@ def main():
     )
     if len(file_info) > 1:
         width = max(width, *(len(str(totals[name])) for name in fields))
+    if len(file_info) > 1 or len(fields) > 1:
+        width = max(width, 3)
 
     for path, counts in file_info:
         print_info(path, args, counts, width)
