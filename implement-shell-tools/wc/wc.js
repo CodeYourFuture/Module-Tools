@@ -2,6 +2,17 @@
 
 const fs = require("fs");
 const { Command } = require("commander");
+const util = require("node:util");
+
+function errorReason(error) {
+  const entry = util.getSystemErrorMap().get(error.errno);
+  if (!entry) return error.message;
+
+  const [code, description] = entry;
+  if (code === "EISDIR") return "Is a directory";
+
+  return description[0].toUpperCase() + description.slice(1);
+}
 
 function main() {
   const program = new Command();
@@ -31,15 +42,6 @@ function main() {
 
   filePaths.forEach((filePath) => {
     try {
-      if (fs.statSync(filePath).isDirectory()) {
-        console.error(
-          "Unable to provide information, because directory path supplied at",
-          filePath,
-        );
-        hadError = true;
-        return;
-      }
-
       const data = fs.readFileSync(filePath);
       const text = data.toString("utf8");
       files.push({
@@ -48,8 +50,8 @@ function main() {
         words: text.split(/\s+/).filter(Boolean).length,
         bytes: data.length,
       });
-    } catch (err) {
-      console.error("Error opening file:", err.message);
+    } catch (error) {
+      console.error(`wc: ${filePath}: ${errorReason(error)}`);
       hadError = true;
     }
   });
