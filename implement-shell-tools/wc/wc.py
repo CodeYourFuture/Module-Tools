@@ -18,9 +18,12 @@ rows = []
 total = [0, 0, 0]
 
 for path in args.files:
+    counts = [0, 0, 0]
     with open(path, "rb") as f:
-        data = f.read()
-    counts = [data.count(b"\n"), len(data.split()), len(data)]
+        for line in f:
+            counts[0] += line.count(b"\n")
+            counts[1] += len(line.split())
+            counts[2] += len(line)
     for i in range(3):
         total[i] += counts[i]
     rows.append((counts, path))
