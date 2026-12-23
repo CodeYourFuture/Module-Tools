@@ -15,16 +15,16 @@ args = parser.parse_args()
 
 counter = 0
 for path in args.files:
-    with open(path, "r") as f:
+    with open(path, "rb") as f:
         for line in f:
             if args.number_nonblank:
-                if line.strip("\n") == "":
-                    sys.stdout.write(line)
+                if line.strip(b"\n") == b"":
+                    sys.stdout.buffer.write(line)
                 else:
                     counter += 1
-                    sys.stdout.write(f"{counter:6}\t{line}")
+                    sys.stdout.buffer.write(f"{counter:6}\t".encode() + line)
             elif args.number:
                 counter += 1
-                sys.stdout.write(f"{counter:6}\t{line}")
+                sys.stdout.buffer.write(f"{counter:6}\t".encode() + line)
             else:
-                sys.stdout.write(line)
+                sys.stdout.buffer.write(line)
