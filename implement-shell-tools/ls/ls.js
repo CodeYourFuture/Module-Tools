@@ -18,35 +18,24 @@ function errorReason(error) {
 }
 
 function prettyPrint(contents, options) {
-  let toPrint = "";
+  const names = [];
+  const slash = options.p ? "/" : "";
 
-  for (const i of contents) {
-    // add slash if folder
-    let addSlash = "";
-    if (i.isDirectory() && options.p) {
-      addSlash = "/";
-    }
-
-    if (!i.name.startsWith(".") || options.all) {
-      toPrint += i.name + addSlash + SPACE;
-    }
-
-    if (options["1"]) {
-      toPrint += NEWLINE;
-    }
+  if (options.all) {
+    names.push("." + slash, ".." + slash);
   }
 
-  if (options["1"]) {
-    toPrint = toPrint.slice(0, -1);
+  for (const entry of contents) {
+    if (entry.name.startsWith(".") && !options.all) continue;
+
+    const suffix = entry.isDirectory() ? slash : "";
+    names.push(entry.name + suffix);
   }
 
-  if (options.all && options.p) {
-    toPrint = "./" + SPACE + "../" + SPACE + toPrint;
-  } else if (options.all) {
-    toPrint = "." + SPACE + ".." + SPACE + toPrint;
-  }
+  if (names.length === 0) return;
 
-  process.stdout.write(toPrint + NEWLINE);
+  const separator = options["1"] ? NEWLINE : SPACE;
+  process.stdout.write(names.join(separator) + NEWLINE);
 }
 
 function main() {
