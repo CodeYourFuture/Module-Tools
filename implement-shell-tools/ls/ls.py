@@ -24,6 +24,7 @@ def entries(directory):
 
 files = []
 directories = []
+exit_status = 0
 for path in args.paths:
     if os.path.isdir(path):
         directories.append(path)
@@ -32,6 +33,7 @@ for path in args.paths:
     else:
         print(f"ls: cannot access '{path}': No such file or directory",
               file=sys.stderr)
+        exit_status = 2
 
 files.sort()
 directories.sort()
@@ -51,3 +53,5 @@ for directory in directories:
     for name in entries(directory):
         print(name)
     printed_anything = True
+
+sys.exit(exit_status)
