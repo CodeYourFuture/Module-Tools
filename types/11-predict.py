@@ -13,7 +13,7 @@ class Person:
 @dataclass(frozen=True)
 class FamilyTree:
     parent: Person
-    members: list
+    members: list[Person | Animal]
 
 pet = Animal(name="Gromit", species="Dog")
 fatma = Person(name="Fatma", age=4)
@@ -24,8 +24,11 @@ family = FamilyTree(parent=imran, members=[fatma, aisha, pet])
 
 def print_family_tree(family: FamilyTree):
     print(family.parent.name)
-    for child in family.members:
-        print(f"{child.name} ({child.age} years old)")
+    for member in family.members:
+        if isinstance(member, Person):
+            print(f"{member.name} ({member.age} years old)")
+        else:
+            print(f"{member.name} ({member.species})")
 
 print_family_tree(family)
 
@@ -33,3 +36,6 @@ print_family_tree(family)
 # There is a bug in this code. Can you spot it?
 # Run your code through mypy. Does mypy spot it?
 # Offer an explanation for what is happening.
+
+# Pet is passed into family tree 
+# animal doesn't have age property

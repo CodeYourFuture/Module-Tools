@@ -3,3 +3,4 @@ Answer the following questions:
 What is the difference between a method and a function?
 Can you give some advantages of methods over functions?
 
+Method is defined inside a class. A benefit of it is better code organisation (encapsulation) where behavior stays with its class.

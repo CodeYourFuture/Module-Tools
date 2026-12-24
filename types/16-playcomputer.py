@@ -27,16 +27,16 @@ class Child(Parent):
 # Describe what is happening and why on each line below here
 # If any lines cause errors, comment out the line and explain why the error happens
 
-person1 = Child("Elizaveta", "Alekseeva")
-print(person1.get_name())
-print(person1.get_full_name())
-person1.change_last_name("Tyurina")
-print(person1.get_name())
-print(person1.get_full_name())
+person1 = Child("Elizaveta", "Alekseeva") # Creating object
+print(person1.get_name()) # Prints name from Parent class
+print(person1.get_full_name()) # Prints name from Child class
+person1.change_last_name("Tyurina") # Changing last name
+print(person1.get_name()) # Prints name again after changing
+print(person1.get_full_name()) # Prints name including previous last name
 
-person2 = Parent("Elizaveta", "Alekseeva")
-print(person2.get_name())
-print(person2.get_full_name())
-person2.change_last_name("Tyurina")
-print(person2.get_name())
-print(person2.get_full_name())
+person2 = Parent("Elizaveta", "Alekseeva") # Creating object
+print(person2.get_name()) # Printing name from parent class
+# print(person2.get_full_name()) # Error because no method in Parent class.
+# person2.change_last_name("Tyurina") # Error because no method in Parent class.
+print(person2.get_name()) # Prints name again
+# print(person2.get_full_name()) # Error because no method in Parent class.
