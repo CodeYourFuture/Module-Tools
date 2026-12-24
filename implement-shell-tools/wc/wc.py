@@ -1,5 +1,5 @@
 import argparse
-import os
+import sys
 
 parser = argparse.ArgumentParser(prog="wc", description="Print newline, word and byte counts")
 parser.add_argument("-l", "--lines", action="store_true", help="Print the newline counts")
@@ -16,24 +16,28 @@ show_bytes = args.bytes or show_all
 
 rows = []
 total = [0, 0, 0]
+exit_status = 0
 
 for path in args.files:
-    counts = [0, 0, 0]
-    with open(path, "rb") as f:
-        for line in f:
-            counts[0] += line.count(b"\n")
-            counts[1] += len(line.split())
-            counts[2] += len(line)
-    for i in range(3):
-        total[i] += counts[i]
-    rows.append((counts, path))
+    try:
+        counts = [0, 0, 0]
+        with open(path, "rb") as f:
+            for line in f:
+                counts[0] += line.count(b"\n")
+                counts[1] += len(line.split())
+                counts[2] += len(line)
+        for i in range(3):
+            total[i] += counts[i]
+        rows.append((counts, path))
+    except FileNotFoundError:
+        print(f"wc: {path}: No such file or directory", file=sys.stderr)
+        exit_status = 1
 
 if len(args.files) > 1:
     rows.append((total, "total"))
-    width = len(str(sum(os.path.getsize(path) for path in args.files)))
+    width = len(str(total[2]))
 else:
     width = 1
-
 
 def selected(counts):
     chosen = []
@@ -49,3 +53,5 @@ def selected(counts):
 for counts, label in rows:
     columns = " ".join(f"{value:{width}}" for value in selected(counts))
     print(f"{columns} {label}")
+
+sys.exit(exit_status)
