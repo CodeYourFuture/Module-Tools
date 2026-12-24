@@ -1,21 +1,20 @@
-def open_account(balances, name, amount):
+def open_account(balances: dict[str, int], name: str, amount: int) -> None:
     balances[name] = amount
 
-def sum_balances(accounts):
-    total = 0
-    for name, pence in accounts.items():
-        print(f"{name} had balance {pence}")
-        total += pence
-    return total
-
-def format_pence_as_string(total_pence):
+def format_pence_as_string(total_pence: int) -> str:
     if total_pence < 100:
         return f"{total_pence}p"
-    pounds = int(total_pence / 100)
+    pounds = total_pence // 100
     pence = total_pence % 100
-    amount = f"{pounds}{float(pence)}"
-    final_amount = float(amount)
-    return f"£{final_amount}"
+    return f"£{pounds}.{pence:02d}"
+
+def sum_balances(accounts: dict[str, int]) -> int:
+    total = 0
+    for name, pence in accounts.items():
+        formatted_balance = format_pence_as_string(pence)
+        print(f"{name} had balance {pence} ({formatted_balance})")
+        total += pence
+    return total
 
 balances = {
     "Sima": 700,
@@ -23,8 +22,8 @@ balances = {
     "Georg": 831,
 }
 
-open_account(balances, "Tobi", 9.13)
-open_account(balances, "Olya", 7.13)
+open_account(balances, "Tobi", 913)
+open_account(balances, "Olya", 713)
 
 total_pence = sum_balances(balances)
 total_string = format_pence_as_string(total_pence)

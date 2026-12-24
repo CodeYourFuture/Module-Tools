@@ -3,8 +3,8 @@
 # Having done some research on encapsulation, think about the benefits.
 #
 # Think of some examples and in your own words write down some benefits and trade-offs of using encapsulation in classes:
-#
-#
+# + Private fields cannot be accessed outside the class (protection)
+# - Extra code is needed to access private fields
 #
 
 # STRETCH TASK 9.1

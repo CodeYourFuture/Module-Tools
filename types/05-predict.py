@@ -21,6 +21,6 @@ print(imran.get("address"))
 # Try checking it with mypy before running the code and predict what you think will happen when you run the code.
 #
 # Prediction:
-#
+# Error because address isn't a key
 # Can you explain what actualy happens?
 # No errors from mypy. Used .get() instead so if the key doesn't exist it returns none instead of error.

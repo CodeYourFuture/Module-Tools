@@ -4,7 +4,7 @@ from dataclasses import dataclass
 class Person:
     name: str
     age: int
-    preferred_operating_system: list[str]
+    preferred_operating_systems: list[str]
 
 
 @dataclass(frozen=True)
@@ -18,7 +18,7 @@ class Laptop:
 
 def find_possible_laptops(laptops: list[Laptop], person: Person) -> list[Laptop]:
     possible_laptops = []
-    preferred_lower = [os.lower() for os in person.preferred_operating_system]
+    preferred_lower = [os.lower() for os in person.preferred_operating_systems]
     for laptop in laptops:
         if laptop.operating_system.lower() in preferred_lower:
             possible_laptops.append(laptop)
@@ -26,8 +26,8 @@ def find_possible_laptops(laptops: list[Laptop], person: Person) -> list[Laptop]
 
 
 people = [
-    Person(name="Imran", age=22, preferred_operating_system=["Ubuntu"]),
-    Person(name="Eliza", age=34, preferred_operating_system=["Arch Linux", "macOS"]),
+    Person(name="Imran", age=22, preferred_operating_systems=["Ubuntu"]),
+    Person(name="Eliza", age=34, preferred_operating_systems=["Arch Linux", "macOS"]),
 ]
 
 laptops = [
