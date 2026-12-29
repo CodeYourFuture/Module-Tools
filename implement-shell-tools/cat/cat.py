@@ -26,6 +26,8 @@ def numbered_print(lines, args, line_index):
 
 
 def main():
+    exit_code = 0
+
     parser = argparse.ArgumentParser(
         prog="cat",
         description="Prints the contents of a file",
@@ -59,8 +61,11 @@ def main():
                     print(file.read(), end="")
 
         except OSError as e:
+            exit_code = 1
             print(f"{parser.prog}: {path}: {e.strerror}", file=sys.stderr)
+
+    return exit_code
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
