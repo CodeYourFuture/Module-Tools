@@ -5,6 +5,7 @@ import os
 import pathlib
 import sys
 import argparse
+import errno
 
 TAB = "\t"
 NEWLINE = "\n"
@@ -71,8 +72,13 @@ def main():
                     directories.append(f"{path}:{NEWLINE}{contents}")
                 else:
                     directories.append(contents)
-            else:
+            elif path.exists():
                 files.append(str(path))
+
+            else:
+                raise FileNotFoundError(
+                    errno.ENOENT, os.strerror(errno.ENOENT), str(path)
+                )
 
         except OSError as e:
             print(f"{parser.prog}: {path}: {e.strerror}", file=sys.stderr)
