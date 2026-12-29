@@ -34,6 +34,7 @@ def print_info(path: Path, args, counts: dict[str, int], width: int):
 
 
 def main():
+    error_code = 0
     parser = argparse.ArgumentParser(
         prog="wc",
         description="Print newline, word, and byte counts for each FILE, and a total line if more than one FILE is specified.",
@@ -62,10 +63,10 @@ def main():
     file_info = []
     for path in args.file_paths:
         try:
-            if path.is_file():
-                file_info.append((path, count_file(path)))
+            file_info.append((path, count_file(path)))
 
         except OSError as e:
+            error_code = 1
             print(f"{parser.prog}: {path}: {e.strerror}", file=sys.stderr)
 
     fields = selected_fields(args)
@@ -88,6 +89,8 @@ def main():
     if len(file_info) > 1:
         print(*(str(totals[name]).rjust(width) for name in fields), "total")
 
+    return error_code
+
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
