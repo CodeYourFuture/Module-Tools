@@ -55,6 +55,7 @@ def main():
         action="store_true",
         help="Append / indicator to directories.",
         dest="append_slash",
+        default=False,
     )
 
     args = parser.parse_args()
