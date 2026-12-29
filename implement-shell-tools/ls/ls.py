@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 
+import stat
 from collections.abc import Iterator
 import os
 import pathlib
@@ -32,6 +33,8 @@ def print_dir(dir: Iterator[os.DirEntry], args) -> str:
 
 
 def main():
+    exit_code = 0
+
     parser = argparse.ArgumentParser(
         prog="ls",
         description="Prints the contents of a file",
@@ -65,22 +68,18 @@ def main():
     directories = []
     for path in args.file_paths:
         try:
-            if path.is_dir():
-                with os.scandir(path) as dir:
-                    contents = print_dir(dir, args)
+            if stat.S_ISDIR(path.stat().st_mode):
+                with os.scandir(path) as entries:
+                    contents = print_dir(entries, args)
                 if len(args.file_paths) > 1:
                     directories.append(f"{path}:{NEWLINE}{contents}")
                 else:
                     directories.append(contents)
-            elif path.exists():
+            else:
                 files.append(str(path))
 
-            else:
-                raise FileNotFoundError(
-                    errno.ENOENT, os.strerror(errno.ENOENT), str(path)
-                )
-
         except OSError as e:
+            exit_code = 2
             print(f"{parser.prog}: {path}: {e.strerror}", file=sys.stderr)
 
     sections = []
@@ -90,6 +89,8 @@ def main():
     if sections:
         print((NEWLINE * 2 if len(args.file_paths) > 1 else NEWLINE).join(sections))
 
+    return exit_code
+
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
